@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-ongakuka
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.ongakukaaimusic.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-ongakuka")
+  (:iri-base "https://itonami.cloud/ns/ongakuka-ai-music#")
+
+  (class :ongakuka-ai-music/OngakukaCompositionRequest
+    (:extends [:kotoba/Resource])
+    (:implements [:ongakuka-ai-music/DomainGovernedArtifact])
+    (:primary-key :ongakuka-ai-music/requestId)
+    (:required [:ongakuka-ai-music/requestId :ongakuka-ai-music/lyricsText :ongakuka-ai-music/stylePrompt :ongakuka-ai-music/submittedAt :ongakuka-ai-music/isActive :ongakuka-ai-music/profileId :ongakuka-ai-music/sessionId])
+    (:invariant "A composition request must transition through submitted -> processing -> completed -> published in order; no backward transition is permitte")
+    (:meaning "Governs the state transitions of a composition request from submission through generation to publication."))
+
+  (class :ongakuka-ai-music/OngakukaStyleProfile
+    (:extends [:kotoba/Resource])
+    (:implements [:ongakuka-ai-music/DomainGovernedArtifact])
+    (:primary-key :ongakuka-ai-music/profileId)
+    (:required [:ongakuka-ai-music/profileId :ongakuka-ai-music/profileName :ongakuka-ai-music/genreTag :ongakuka-ai-music/tempoRange :ongakuka-ai-music/isDefault])
+    (:invariant "Exactly one active worker route must match any given (httpMethod, pathPattern) combination at dispatch time.")
+    (:meaning "Encapsulates the routing logic in src/ongakuka/route.cljk that determines which handler responds to an incoming request."))
+
+  (class :ongakuka-ai-music/OngakukaGeneratedAudio
+    (:extends [:kotoba/Resource])
+    (:implements [:ongakuka-ai-music/DomainGovernedArtifact])
+    (:primary-key :ongakuka-ai-music/audioId)
+    (:required [:ongakuka-ai-music/audioId :ongakuka-ai-music/sourceRequestId :ongakuka-ai-music/durationSeconds :ongakuka-ai-music/generatedAt :ongakuka-ai-music/isPublished :ongakuka-ai-music/requestId :ongakuka-ai-music/pageId])
+    (:invariant "A broker session must not be authenticated while its connection state is disconnected.")
+    (:meaning "Models the broker layer's responsibility for maintaining a stable connection between the appview and the murakumo inference backend."))
+
+  (class :ongakuka-ai-music/OngakukaWorkerRoute
+    (:extends [:kotoba/Resource])
+    (:implements [:ongakuka-ai-music/DomainGovernedArtifact])
+    (:primary-key :ongakuka-ai-music/routeId)
+    (:required [:ongakuka-ai-music/routeId :ongakuka-ai-music/httpMethod :ongakuka-ai-music/pathPattern :ongakuka-ai-music/handlerNs :ongakuka-ai-music/isActive])
+    (:invariant "A view page must not be rendered unless its templateKey resolves to a valid hiccup template in the compiled bundle.")
+    (:meaning "Captures the hiccup-based rendering contract in src/ongakuka/view.cljk, ensuring pages are rendered from compiled ClojureScript templates."))
+
+  (class :ongakuka-ai-music/OngakukaViewPage
+    (:extends [:kotoba/Resource])
+    (:implements [:ongakuka-ai-music/DomainGovernedArtifact])
+    (:primary-key :ongakuka-ai-music/pageId)
+    (:required [:ongakuka-ai-music/pageId :ongakuka-ai-music/pageTitle :ongakuka-ai-music/templateKey :ongakuka-ai-music/renderCount :ongakuka-ai-music/lastRenderedAt :ongakuka-ai-music/routeId])
+    (:invariant "A composition request must have at least one style profile applied before it enters the processing state.")
+    (:meaning "Enforces that style profiles are correctly bound to composition requests before inference dispatch."))
+
+  (class :ongakuka-ai-music/OngakukaBrokerSession
+    (:extends [:kotoba/Resource])
+    (:implements [:ongakuka-ai-music/DomainGovernedArtifact])
+    (:primary-key :ongakuka-ai-music/sessionId)
+    (:required [:ongakuka-ai-music/sessionId :ongakuka-ai-music/connectionState :ongakuka-ai-music/messageCount :ongakuka-ai-music/openedAt :ongakuka-ai-music/isAuthenticated])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A session managed by the broker layer (app/src/broker.js) that coordinates communication between the appview and the murakumo inference backend."))
+
+  (relation :ongakuka-ai-music/compositionRequestProducesAudio
+    (:from :ongakuka-ai-music/OngakukaCompositionRequest)
+    (:to :ongakuka-ai-music/OngakukaGeneratedAudio)
+    (:foreign-key :ongakuka-ai-music/requestId))
+
+  (relation :ongakuka-ai-music/styleProfileAppliedToRequest
+    (:from :ongakuka-ai-music/OngakukaStyleProfile)
+    (:to :ongakuka-ai-music/OngakukaCompositionRequest)
+    (:foreign-key :ongakuka-ai-music/profileId))
+
+  (relation :ongakuka-ai-music/workerRouteServesViewPage
+    (:from :ongakuka-ai-music/OngakukaWorkerRoute)
+    (:to :ongakuka-ai-music/OngakukaViewPage)
+    (:foreign-key :ongakuka-ai-music/routeId))
+
+  (relation :ongakuka-ai-music/brokerSessionHandlesRequest
+    (:from :ongakuka-ai-music/OngakukaBrokerSession)
+    (:to :ongakuka-ai-music/OngakukaCompositionRequest)
+    (:foreign-key :ongakuka-ai-music/sessionId))
+
+  (relation :ongakuka-ai-music/viewPageReferencesAudio
+    (:from :ongakuka-ai-music/OngakukaViewPage)
+    (:to :ongakuka-ai-music/OngakukaGeneratedAudio)
+    (:foreign-key :ongakuka-ai-music/pageId))
+
+  (action :ongakuka-ai-music/submit-composition-request
+    (:target :ongakuka-ai-music/OngakukaCompositionRequest)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new composition request with lyrics and a style prompt, marking it as active for processing by the murakumo inference side."))
+
+  (action :ongakuka-ai-music/publish-generated-audio
+    (:target :ongakuka-ai-music/OngakukaGeneratedAudio)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a generated audio artifact as published, making it available for display on the ongakuka appview."))
+
+  (action :ongakuka-ai-music/activate-worker-route
+    (:target :ongakuka-ai-music/OngakukaWorkerRoute)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Enables a worker route definition so that incoming requests matching its path pattern are dispatched to the designated handler."))
+
+  (action :ongakuka-ai-music/render-view-page
+    (:target :ongakuka-ai-music/OngakukaViewPage)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Triggers a render of the view page via the hiccup template, incrementing the render count and updating the last-rendered timestamp."))
+
+  (action :ongakuka-ai-music/authenticate-broker-session
+    (:target :ongakuka-ai-music/OngakukaBrokerSession)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Authenticates an open broker session, enabling it to relay composition requests to and from the murakumo inference backend."))
+
+)
