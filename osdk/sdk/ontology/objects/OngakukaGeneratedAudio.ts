@@ -18,32 +18,39 @@ import type {
 
 export namespace OngakukaGeneratedAudio {
   export type PropertyKeys =
-    | 'audioId'
+    | 'audioUrl'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'durationSeconds'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'generatedAt'
     | 'governanceStatus'
-    | 'isPublished'
-    | 'pageId'
-    | 'requestId'
-    | 'sourceRequestId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sampleRateHz'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly originatingRequest: $SingleLinkAccessor<OngakukaCompositionRequest>;
-    readonly referencingPage: $SingleLinkAccessor<OngakukaViewPage>;
+    readonly renderingPage: $SingleLinkAccessor<OngakukaViewPage>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AudioId'
+     *   display name: 'AudioUrl'
      */
-    readonly audioId: $PropType['string'];
+    readonly audioUrl: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,13 +62,19 @@ export namespace OngakukaGeneratedAudio {
      *
      *   display name: 'DurationSeconds'
      */
-    readonly durationSeconds: $PropType['double'] | undefined;
+    readonly durationSeconds: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -83,27 +96,21 @@ export namespace OngakukaGeneratedAudio {
     /**
      *   property status: active
      *
-     *   display name: 'IsPublished'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isPublished: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PageId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly pageId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RequestId'
+     *   display name: 'SampleRateHz'
      */
-    readonly requestId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'SourceRequestId'
-     */
-    readonly sourceRequestId: $PropType['string'] | undefined;
+    readonly sampleRateHz: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -137,17 +144,17 @@ export interface OngakukaGeneratedAudio extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'OngakukaGeneratedAudio';
-  primaryKeyApiName: 'audioId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: OngakukaGeneratedAudio.ObjectSet;
     props: OngakukaGeneratedAudio.Props;
     linksType: OngakukaGeneratedAudio.Links;
     strictProps: OngakukaGeneratedAudio.StrictProps;
-    requiredProps: 'audioId';
+    requiredProps: 'entityId';
     apiName: 'OngakukaGeneratedAudio';
-    description: 'The audio output produced by the murakumo inference side, surfaced through the ongakuka appview.';
-    displayName: 'Generated Audio Artifact';
+    description: 'An AI-generated audio artifact produced from a composition request.';
+    displayName: 'Generated Audio';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -155,25 +162,31 @@ export interface OngakukaGeneratedAudio extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       originatingRequest: $ObjectMetadata.Link<OngakukaCompositionRequest, false>;
-      referencingPage: $ObjectMetadata.Link<OngakukaViewPage, false>;
+      renderingPage: $ObjectMetadata.Link<OngakukaViewPage, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'audioId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AudioId'
+       *   display name: 'AudioUrl'
        */
-      audioId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      audioUrl: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,13 +198,19 @@ export interface OngakukaGeneratedAudio extends $ObjectTypeDefinition {
        *
        *   display name: 'DurationSeconds'
        */
-      durationSeconds: $PropertyDef<'double', 'nullable', 'single'>;
+      durationSeconds: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -213,27 +232,21 @@ export interface OngakukaGeneratedAudio extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPublished'
+       *   display name: 'OntologyVerificationState'
        */
-      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PageId'
+       *   display name: 'RepositoryAnchorId'
        */
-      pageId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RequestId'
+       *   display name: 'SampleRateHz'
        */
-      requestId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'SourceRequestId'
-       */
-      sourceRequestId: $PropertyDef<'string', 'nullable', 'single'>;
+      sampleRateHz: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,7 +262,7 @@ export interface OngakukaGeneratedAudio extends $ObjectTypeDefinition {
     };
     rid: 'ri.OngakukaGeneratedAudio';
     status: 'ACTIVE';
-    titleProperty: 'audioId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +272,7 @@ export const OngakukaGeneratedAudio = {
   type: 'object',
   apiName: 'OngakukaGeneratedAudio',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'audioId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.OngakukaGeneratedAudio',

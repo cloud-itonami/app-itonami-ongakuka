@@ -17,23 +17,33 @@ import type {
 
 export namespace OngakukaStyleProfile {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'genreTag'
     | 'governanceStatus'
-    | 'isDefault'
-    | 'profileId'
+    | 'isActive'
+    | 'keySignature'
+    | 'ontologyVerificationState'
     | 'profileName'
-    | 'tempoRange'
+    | 'repositoryAnchorId'
+    | 'tempoBpm'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly appliedRequests: OngakukaCompositionRequest.ObjectSet;
+    readonly constrainedRequests: OngakukaCompositionRequest.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -46,6 +56,12 @@ export namespace OngakukaStyleProfile {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -67,15 +83,21 @@ export namespace OngakukaStyleProfile {
     /**
      *   property status: active
      *
-     *   display name: 'IsDefault'
+     *   display name: 'IsActive'
      */
-    readonly isDefault: $PropType['boolean'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProfileId'
+     *   display name: 'KeySignature'
      */
-    readonly profileId: $PropType['string'];
+    readonly keySignature: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -85,9 +107,15 @@ export namespace OngakukaStyleProfile {
     /**
      *   property status: active
      *
-     *   display name: 'TempoRange'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly tempoRange: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TempoBpm'
+     */
+    readonly tempoBpm: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -121,16 +149,16 @@ export interface OngakukaStyleProfile extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'OngakukaStyleProfile';
-  primaryKeyApiName: 'profileId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: OngakukaStyleProfile.ObjectSet;
     props: OngakukaStyleProfile.Props;
     linksType: OngakukaStyleProfile.Links;
     strictProps: OngakukaStyleProfile.StrictProps;
-    requiredProps: 'profileId';
+    requiredProps: 'entityId';
     apiName: 'OngakukaStyleProfile';
-    description: 'A reusable style profile that can be attached to composition requests, derived from vendor PINS or user-defined presets.';
+    description: 'A reusable style profile that constrains or guides AI music generation parameters.';
     displayName: 'Style Profile';
     icon: {
       type: 'blueprint';
@@ -139,18 +167,24 @@ export interface OngakukaStyleProfile extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      appliedRequests: $ObjectMetadata.Link<OngakukaCompositionRequest, true>;
+      constrainedRequests: $ObjectMetadata.Link<OngakukaCompositionRequest, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'profileId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -163,6 +197,12 @@ export interface OngakukaStyleProfile extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,15 +224,21 @@ export interface OngakukaStyleProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsDefault'
+       *   display name: 'IsActive'
        */
-      isDefault: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProfileId'
+       *   display name: 'KeySignature'
        */
-      profileId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      keySignature: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,9 +248,15 @@ export interface OngakukaStyleProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'TempoRange'
+       *   display name: 'RepositoryAnchorId'
        */
-      tempoRange: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TempoBpm'
+       */
+      tempoBpm: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,7 +272,7 @@ export interface OngakukaStyleProfile extends $ObjectTypeDefinition {
     };
     rid: 'ri.OngakukaStyleProfile';
     status: 'ACTIVE';
-    titleProperty: 'profileId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -230,7 +282,7 @@ export const OngakukaStyleProfile = {
   type: 'object',
   apiName: 'OngakukaStyleProfile',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'profileId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.OngakukaStyleProfile',

@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { OngakukaCompositionRequest } from './OngakukaCompositionRequest.js';
+import type { OngakukaWorkerRoute } from './OngakukaWorkerRoute.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,29 +17,37 @@ import type {
 
 export namespace OngakukaBrokerSession {
   export type PropertyKeys =
-    | 'connectionState'
+    | 'authenticatedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
+    | 'expiresAt'
     | 'governanceStatus'
-    | 'isAuthenticated'
-    | 'messageCount'
-    | 'openedAt'
-    | 'sessionId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sessionToken'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly handledRequests: OngakukaCompositionRequest.ObjectSet;
+    readonly authorizedRoutes: OngakukaWorkerRoute.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ConnectionState'
+     *   display name: 'AuthenticatedAt'
      */
-    readonly connectionState: $PropType['string'] | undefined;
+    readonly authenticatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,9 +63,21 @@ export namespace OngakukaBrokerSession {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ExpiresAt'
+     */
+    readonly expiresAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -67,27 +87,21 @@ export namespace OngakukaBrokerSession {
     /**
      *   property status: active
      *
-     *   display name: 'IsAuthenticated'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isAuthenticated: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MessageCount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly messageCount: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OpenedAt'
+     *   display name: 'SessionToken'
      */
-    readonly openedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'SessionId'
-     */
-    readonly sessionId: $PropType['string'];
+    readonly sessionToken: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -121,16 +135,16 @@ export interface OngakukaBrokerSession extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'OngakukaBrokerSession';
-  primaryKeyApiName: 'sessionId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: OngakukaBrokerSession.ObjectSet;
     props: OngakukaBrokerSession.Props;
     linksType: OngakukaBrokerSession.Links;
     strictProps: OngakukaBrokerSession.StrictProps;
-    requiredProps: 'sessionId';
+    requiredProps: 'entityId';
     apiName: 'OngakukaBrokerSession';
-    description: 'A session managed by the broker layer (app/src/broker.js) that coordinates communication between the appview and the murakumo inference backend.';
+    description: 'An authenticated session managed by the broker layer for request routing and access control.';
     displayName: 'Broker Session';
     icon: {
       type: 'blueprint';
@@ -139,24 +153,30 @@ export interface OngakukaBrokerSession extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      handledRequests: $ObjectMetadata.Link<OngakukaCompositionRequest, true>;
+      authorizedRoutes: $ObjectMetadata.Link<OngakukaWorkerRoute, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'sessionId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ConnectionState'
+       *   display name: 'AuthenticatedAt'
        */
-      connectionState: $PropertyDef<'string', 'nullable', 'single'>;
+      authenticatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -172,9 +192,21 @@ export interface OngakukaBrokerSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ExpiresAt'
+       */
+      expiresAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,27 +216,21 @@ export interface OngakukaBrokerSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsAuthenticated'
+       *   display name: 'OntologyVerificationState'
        */
-      isAuthenticated: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MessageCount'
+       *   display name: 'RepositoryAnchorId'
        */
-      messageCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OpenedAt'
+       *   display name: 'SessionToken'
        */
-      openedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'SessionId'
-       */
-      sessionId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      sessionToken: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,7 +246,7 @@ export interface OngakukaBrokerSession extends $ObjectTypeDefinition {
     };
     rid: 'ri.OngakukaBrokerSession';
     status: 'ACTIVE';
-    titleProperty: 'sessionId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -230,7 +256,7 @@ export const OngakukaBrokerSession = {
   type: 'object',
   apiName: 'OngakukaBrokerSession',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'sessionId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.OngakukaBrokerSession',

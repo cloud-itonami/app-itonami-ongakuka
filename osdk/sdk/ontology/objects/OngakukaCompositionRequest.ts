@@ -3,7 +3,9 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { OngakukaGeneratedAudio } from './OngakukaGeneratedAudio.js';
 import type { OngakukaStyleProfile } from './OngakukaStyleProfile.js';
-import type { OngakukaBrokerSession } from './OngakukaBrokerSession.js';
+import type { OngakukaWorkerRoute } from './OngakukaWorkerRoute.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,27 +21,37 @@ import type {
 
 export namespace OngakukaCompositionRequest {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
+    | 'isApproved'
     | 'lyricsText'
-    | 'profileId'
-    | 'requestId'
-    | 'sessionId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'requestedDurationSeconds'
     | 'stylePrompt'
     | 'submittedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly applyingProfile: $SingleLinkAccessor<OngakukaStyleProfile>;
-    readonly managingSession: $SingleLinkAccessor<OngakukaBrokerSession>;
+    readonly appliedStyleProfile: $SingleLinkAccessor<OngakukaStyleProfile>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly producedAudioArtifacts: OngakukaGeneratedAudio.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly routingRoute: $SingleLinkAccessor<OngakukaWorkerRoute>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,6 +67,12 @@ export namespace OngakukaCompositionRequest {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -67,9 +85,9 @@ export namespace OngakukaCompositionRequest {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'IsApproved'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly isApproved: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -79,21 +97,21 @@ export namespace OngakukaCompositionRequest {
     /**
      *   property status: active
      *
-     *   display name: 'ProfileId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly profileId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RequestId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly requestId: $PropType['string'];
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SessionId'
+     *   display name: 'RequestedDurationSeconds'
      */
-    readonly sessionId: $PropType['string'] | undefined;
+    readonly requestedDurationSeconds: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -139,16 +157,16 @@ export interface OngakukaCompositionRequest extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'OngakukaCompositionRequest';
-  primaryKeyApiName: 'requestId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: OngakukaCompositionRequest.ObjectSet;
     props: OngakukaCompositionRequest.Props;
     linksType: OngakukaCompositionRequest.Links;
     strictProps: OngakukaCompositionRequest.StrictProps;
-    requiredProps: 'requestId';
+    requiredProps: 'entityId';
     apiName: 'OngakukaCompositionRequest';
-    description: 'A user-initiated request to generate music, carrying lyrics and a style prompt through the ongakuka appview.';
+    description: 'A user-submitted request to generate music from lyrics and a style prompt.';
     displayName: 'Composition Request';
     icon: {
       type: 'blueprint';
@@ -157,20 +175,28 @@ export interface OngakukaCompositionRequest extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      applyingProfile: $ObjectMetadata.Link<OngakukaStyleProfile, false>;
-      managingSession: $ObjectMetadata.Link<OngakukaBrokerSession, false>;
+      appliedStyleProfile: $ObjectMetadata.Link<OngakukaStyleProfile, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       producedAudioArtifacts: $ObjectMetadata.Link<OngakukaGeneratedAudio, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      routingRoute: $ObjectMetadata.Link<OngakukaWorkerRoute, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'requestId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,6 +212,12 @@ export interface OngakukaCompositionRequest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -198,9 +230,9 @@ export interface OngakukaCompositionRequest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'IsApproved'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isApproved: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,21 +242,21 @@ export interface OngakukaCompositionRequest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ProfileId'
+       *   display name: 'OntologyVerificationState'
        */
-      profileId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RequestId'
+       *   display name: 'RepositoryAnchorId'
        */
-      requestId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SessionId'
+       *   display name: 'RequestedDurationSeconds'
        */
-      sessionId: $PropertyDef<'string', 'nullable', 'single'>;
+      requestedDurationSeconds: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -252,7 +284,7 @@ export interface OngakukaCompositionRequest extends $ObjectTypeDefinition {
     };
     rid: 'ri.OngakukaCompositionRequest';
     status: 'ACTIVE';
-    titleProperty: 'requestId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -262,7 +294,7 @@ export const OngakukaCompositionRequest = {
   type: 'object',
   apiName: 'OngakukaCompositionRequest',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'requestId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.OngakukaCompositionRequest',

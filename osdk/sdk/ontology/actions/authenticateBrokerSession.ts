@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace authenticateBrokerSession {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    connectionState: {
-      displayName: 'ConnectionState';
+    authenticatedAt: {
+      displayName: 'AuthenticatedAt';
       multiplicity: false;
       nullable: false;
+      type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -29,11 +35,23 @@ export namespace authenticateBrokerSession {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    expiresAt: {
+      displayName: 'ExpiresAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
     };
     governanceStatus: {
       displayName: 'GovernanceStatus';
@@ -41,26 +59,20 @@ export namespace authenticateBrokerSession {
       nullable: false;
       type: 'string';
     };
-    isAuthenticated: {
-      displayName: 'IsAuthenticated';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    messageCount: {
-      displayName: 'MessageCount';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
     };
-    openedAt: {
-      displayName: 'OpenedAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    sessionId: {
-      displayName: 'SessionId';
+    sessionToken: {
+      displayName: 'SessionToken';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -80,26 +92,30 @@ export namespace authenticateBrokerSession {
   };
 
   /**
-   * Authenticates an open broker session, enabling it to relay composition requests to and from the murakumo inference backend.
+   * Establishes a new authenticated broker session, issuing a session token and setting egress permissions per ADR-2608130100.
    */
   export interface Params {
-    readonly connectionState: ActionParam.PrimitiveType<'string'>;
+    readonly authenticatedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
+
+    readonly expiresAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isAuthenticated?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly messageCount: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly openedAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly sessionId: ActionParam.PrimitiveType<'string'>;
+    readonly sessionToken: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +125,7 @@ export namespace authenticateBrokerSession {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Authenticates an open broker session, enabling it to relay composition requests to and from the murakumo inference backend.
+     * Establishes a new authenticated broker session, issuing a session token and setting egress permissions per ADR-2608130100.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: authenticateBrokerSession.Params,
@@ -124,28 +140,30 @@ export namespace authenticateBrokerSession {
 }
 
 /**
- * Authenticates an open broker session, enabling it to relay composition requests to and from the murakumo inference backend.
+ * Establishes a new authenticated broker session, issuing a session token and setting egress permissions per ADR-2608130100.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} connectionState
+ * @param {ActionParam.PrimitiveType<"timestamp">} authenticatedAt
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"timestamp">} expiresAt
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isAuthenticated]
- * @param {ActionParam.PrimitiveType<"integer">} messageCount
- * @param {ActionParam.PrimitiveType<"timestamp">} openedAt
- * @param {ActionParam.PrimitiveType<"string">} sessionId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sessionToken
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface authenticateBrokerSession extends ActionDefinition<authenticateBrokerSession.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'authenticateBrokerSession';
-    description: 'Authenticates an open broker session, enabling it to relay composition requests to and from the murakumo inference backend.';
+    description: 'Establishes a new authenticated broker session, issuing a session token and setting egress permissions per ADR-2608130100.';
     displayName: 'Authenticate Broker Session';
     modifiedEntities: {
       OngakukaBrokerSession: {
