@@ -1,7 +1,6 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { OngakukaWorkerRoute } from './OngakukaWorkerRoute.js';
 import type { OngakukaGeneratedAudio } from './OngakukaGeneratedAudio.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,25 +17,38 @@ import type {
 
 export namespace OngakukaViewPage {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'contentLengthBytes'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastRenderedAt'
-    | 'pageId'
-    | 'pageTitle'
-    | 'renderCount'
-    | 'routeId'
-    | 'templateKey'
+    | 'isCacheable'
+    | 'ontologyVerificationState'
+    | 'pagePath'
+    | 'renderedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly referencedAudioArtifacts: OngakukaGeneratedAudio.ObjectSet;
-    readonly servingRoute: $SingleLinkAccessor<OngakukaWorkerRoute>;
+    readonly displayedAudioArtifacts: OngakukaGeneratedAudio.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ContentLengthBytes'
+     */
+    readonly contentLengthBytes: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -52,6 +64,12 @@ export namespace OngakukaViewPage {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -64,39 +82,33 @@ export namespace OngakukaViewPage {
     /**
      *   property status: active
      *
-     *   display name: 'LastRenderedAt'
+     *   display name: 'IsCacheable'
      */
-    readonly lastRenderedAt: $PropType['timestamp'] | undefined;
+    readonly isCacheable: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PageId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly pageId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PageTitle'
+     *   display name: 'PagePath'
      */
-    readonly pageTitle: $PropType['string'] | undefined;
+    readonly pagePath: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RenderCount'
+     *   display name: 'RenderedAt'
      */
-    readonly renderCount: $PropType['integer'] | undefined;
+    readonly renderedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RouteId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly routeId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TemplateKey'
-     */
-    readonly templateKey: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,16 +142,16 @@ export interface OngakukaViewPage extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'OngakukaViewPage';
-  primaryKeyApiName: 'pageId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: OngakukaViewPage.ObjectSet;
     props: OngakukaViewPage.Props;
     linksType: OngakukaViewPage.Links;
     strictProps: OngakukaViewPage.StrictProps;
-    requiredProps: 'pageId';
+    requiredProps: 'entityId';
     apiName: 'OngakukaViewPage';
-    description: 'A page rendered by the hiccup-based view layer (src/ongakuka/view.cljk) within the ongakuka appview.';
+    description: 'A rendered view page produced by the ClojureScript view layer (hiccup).';
     displayName: 'View Page';
     icon: {
       type: 'blueprint';
@@ -148,19 +160,30 @@ export interface OngakukaViewPage extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      referencedAudioArtifacts: $ObjectMetadata.Link<OngakukaGeneratedAudio, true>;
-      servingRoute: $ObjectMetadata.Link<OngakukaWorkerRoute, false>;
+      displayedAudioArtifacts: $ObjectMetadata.Link<OngakukaGeneratedAudio, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'pageId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ContentLengthBytes'
+       */
+      contentLengthBytes: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -176,6 +199,12 @@ export interface OngakukaViewPage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -188,39 +217,33 @@ export interface OngakukaViewPage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastRenderedAt'
+       *   display name: 'IsCacheable'
        */
-      lastRenderedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isCacheable: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PageId'
+       *   display name: 'OntologyVerificationState'
        */
-      pageId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PageTitle'
+       *   display name: 'PagePath'
        */
-      pageTitle: $PropertyDef<'string', 'nullable', 'single'>;
+      pagePath: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RenderCount'
+       *   display name: 'RenderedAt'
        */
-      renderCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      renderedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RouteId'
+       *   display name: 'RepositoryAnchorId'
        */
-      routeId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TemplateKey'
-       */
-      templateKey: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,7 +259,7 @@ export interface OngakukaViewPage extends $ObjectTypeDefinition {
     };
     rid: 'ri.OngakukaViewPage';
     status: 'ACTIVE';
-    titleProperty: 'pageId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -246,7 +269,7 @@ export const OngakukaViewPage = {
   type: 'object',
   apiName: 'OngakukaViewPage',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'pageId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.OngakukaViewPage',

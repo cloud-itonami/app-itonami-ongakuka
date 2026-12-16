@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace renderViewPage {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    contentLengthBytes: {
+      displayName: 'ContentLengthBytes';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -22,6 +34,12 @@ export namespace renderViewPage {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -35,40 +53,34 @@ export namespace renderViewPage {
       nullable: false;
       type: 'string';
     };
-    lastRenderedAt: {
-      displayName: 'LastRenderedAt';
+    isCacheable: {
+      displayName: 'IsCacheable';
       multiplicity: false;
       nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    pagePath: {
+      displayName: 'PagePath';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    renderedAt: {
+      displayName: 'RenderedAt';
+      multiplicity: false;
+      nullable: false;
       type: 'timestamp';
     };
-    pageId: {
-      displayName: 'PageId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    pageTitle: {
-      displayName: 'PageTitle';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    renderCount: {
-      displayName: 'RenderCount';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    routeId: {
-      displayName: 'RouteId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
-      type: 'string';
-    };
-    templateKey: {
-      displayName: 'TemplateKey';
-      multiplicity: false;
-      nullable: false;
       type: 'string';
     };
     updatedAt: {
@@ -86,28 +98,32 @@ export namespace renderViewPage {
   };
 
   /**
-   * Triggers a render of the view page via the hiccup template, incrementing the render count and updating the last-rendered timestamp.
+   * Triggers server-side rendering of a view page via the hiccup view layer, producing cacheable HTML output.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly contentLengthBytes: ActionParam.PrimitiveType<'integer'>;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastRenderedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly isCacheable?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly pageId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly pageTitle: ActionParam.PrimitiveType<'string'>;
+    readonly pagePath: ActionParam.PrimitiveType<'string'>;
 
-    readonly renderCount: ActionParam.PrimitiveType<'integer'>;
+    readonly renderedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly routeId?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly templateKey: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace renderViewPage {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Triggers a render of the view page via the hiccup template, incrementing the render count and updating the last-rendered timestamp.
+     * Triggers server-side rendering of a view page via the hiccup view layer, producing cacheable HTML output.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: renderViewPage.Params,
@@ -132,29 +148,31 @@ export namespace renderViewPage {
 }
 
 /**
- * Triggers a render of the view page via the hiccup template, incrementing the render count and updating the last-rendered timestamp.
+ * Triggers server-side rendering of a view page via the hiccup view layer, producing cacheable HTML output.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"integer">} contentLengthBytes
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastRenderedAt]
- * @param {ActionParam.PrimitiveType<"string">} pageId
- * @param {ActionParam.PrimitiveType<"string">} pageTitle
- * @param {ActionParam.PrimitiveType<"integer">} renderCount
- * @param {ActionParam.PrimitiveType<"string">} [routeId]
- * @param {ActionParam.PrimitiveType<"string">} templateKey
+ * @param {ActionParam.PrimitiveType<"boolean">} [isCacheable]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} pagePath
+ * @param {ActionParam.PrimitiveType<"timestamp">} renderedAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface renderViewPage extends ActionDefinition<renderViewPage.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'renderViewPage';
-    description: 'Triggers a render of the view page via the hiccup template, incrementing the render count and updating the last-rendered timestamp.';
+    description: 'Triggers server-side rendering of a view page via the hiccup view layer, producing cacheable HTML output.';
     displayName: 'Render View Page';
     modifiedEntities: {
       OngakukaViewPage: {

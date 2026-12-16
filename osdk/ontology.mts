@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-ongakuka under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,22 +128,50 @@ export const objOngakukaCompositionRequest = defineObject({
   apiName: "OngakukaCompositionRequest",
   displayName: "Composition Request",
   pluralDisplayName: "Composition Requests",
-  description: "A user-initiated request to generate music, carrying lyrics and a style prompt through the ongakuka appview.",
-  primaryKeyPropertyApiName: "requestId",
-  titlePropertyApiName: "requestId",
+  description: "A user-submitted request to generate music from lyrics and a style prompt.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    requestId: str(),
+    entityId: str(),
     lyricsText: str(),
     stylePrompt: str(),
+    requestedDurationSeconds: int(),
     submittedAt: ts(),
-    isActive: bool(),
-    profileId: str(),
-    sessionId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isApproved: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objOngakukaGeneratedAudio = defineObject({
+  apiName: "OngakukaGeneratedAudio",
+  displayName: "Generated Audio",
+  pluralDisplayName: "Generated Audios",
+  description: "An AI-generated audio artifact produced from a composition request.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    audioUrl: str(),
+    durationSeconds: int(),
+    sampleRateHz: int(),
+    generatedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -109,45 +181,24 @@ export const objOngakukaStyleProfile = defineObject({
   apiName: "OngakukaStyleProfile",
   displayName: "Style Profile",
   pluralDisplayName: "Style Profiles",
-  description: "A reusable style profile that can be attached to composition requests, derived from vendor PINS or user-defined presets.",
-  primaryKeyPropertyApiName: "profileId",
-  titlePropertyApiName: "profileId",
+  description: "A reusable style profile that constrains or guides AI music generation parameters.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    profileId: str(),
+    entityId: str(),
     profileName: str(),
     genreTag: str(),
-    tempoRange: int(),
-    isDefault: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objOngakukaGeneratedAudio = defineObject({
-  apiName: "OngakukaGeneratedAudio",
-  displayName: "Generated Audio Artifact",
-  pluralDisplayName: "Generated Audio Artifacts",
-  description: "The audio output produced by the murakumo inference side, surfaced through the ongakuka appview.",
-  primaryKeyPropertyApiName: "audioId",
-  titlePropertyApiName: "audioId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    audioId: str(),
-    sourceRequestId: str(),
-    durationSeconds: dbl(),
-    generatedAt: ts(),
-    isPublished: bool(),
-    requestId: str(),
-    pageId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    tempoBpm: int(),
+    keySignature: str(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -157,20 +208,23 @@ export const objOngakukaWorkerRoute = defineObject({
   apiName: "OngakukaWorkerRoute",
   displayName: "Worker Route",
   pluralDisplayName: "Worker Routes",
-  description: "A route definition within the ClojureScript worker (src/ongakuka/route.cljk) that determines which handler responds to an incoming request.",
-  primaryKeyPropertyApiName: "routeId",
-  titlePropertyApiName: "routeId",
+  description: "A Cloudflare Worker route definition that maps request paths to handler functions.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    routeId: str(),
-    httpMethod: str(),
-    pathPattern: str(),
+    entityId: str(),
+    routePath: str(),
     handlerNs: str(),
     isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    activatedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -180,21 +234,23 @@ export const objOngakukaViewPage = defineObject({
   apiName: "OngakukaViewPage",
   displayName: "View Page",
   pluralDisplayName: "View Pages",
-  description: "A page rendered by the hiccup-based view layer (src/ongakuka/view.cljk) within the ongakuka appview.",
-  primaryKeyPropertyApiName: "pageId",
-  titlePropertyApiName: "pageId",
+  description: "A rendered view page produced by the ClojureScript view layer (hiccup).",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    pageId: str(),
-    pageTitle: str(),
-    templateKey: str(),
-    renderCount: int(),
-    lastRenderedAt: ts(),
-    routeId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    pagePath: str(),
+    renderedAt: ts(),
+    contentLengthBytes: int(),
+    isCacheable: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,20 +260,22 @@ export const objOngakukaBrokerSession = defineObject({
   apiName: "OngakukaBrokerSession",
   displayName: "Broker Session",
   pluralDisplayName: "Broker Sessions",
-  description: "A session managed by the broker layer (app/src/broker.js) that coordinates communication between the appview and the murakumo inference backend.",
-  primaryKeyPropertyApiName: "sessionId",
-  titlePropertyApiName: "sessionId",
+  description: "An authenticated session managed by the broker layer for request routing and access control.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    sessionId: str(),
-    connectionState: str(),
-    messageCount: int(),
-    openedAt: ts(),
-    isAuthenticated: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    sessionToken: str(),
+    authenticatedAt: ts(),
+    expiresAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -243,59 +301,36 @@ export const linkCompositionRequestProducesAudio = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "requestId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkStyleProfileAppliedToRequest = defineLink({
-  apiName: "styleProfileAppliedToRequest",
+export const linkStyleProfileConstrainsRequest = defineLink({
+  apiName: "styleProfileConstrainsRequest",
   one: {
     object: objOngakukaStyleProfile,
     metadata: {
-      apiName: "appliedRequests",
-      displayName: "appliedRequests",
-      pluralDisplayName: "appliedRequests",
+      apiName: "constrainedRequests",
+      displayName: "constrainedRequests",
+      pluralDisplayName: "constrainedRequests",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objOngakukaCompositionRequest,
     metadata: {
-      apiName: "applyingProfile",
-      displayName: "applyingProfile",
-      pluralDisplayName: "applyingProfile",
+      apiName: "appliedStyleProfile",
+      displayName: "appliedStyleProfile",
+      pluralDisplayName: "appliedStyleProfile",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "profileId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkWorkerRouteServesViewPage = defineLink({
-  apiName: "workerRouteServesViewPage",
+export const linkWorkerRouteHandlesRequest = defineLink({
+  apiName: "workerRouteHandlesRequest",
   one: {
     object: objOngakukaWorkerRoute,
-    metadata: {
-      apiName: "servedPages",
-      displayName: "servedPages",
-      pluralDisplayName: "servedPages",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objOngakukaViewPage,
-    metadata: {
-      apiName: "servingRoute",
-      displayName: "servingRoute",
-      pluralDisplayName: "servingRoute",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "routeId",
-});
-
-export const linkBrokerSessionHandlesRequest = defineLink({
-  apiName: "brokerSessionHandlesRequest",
-  one: {
-    object: objOngakukaBrokerSession,
     metadata: {
       apiName: "handledRequests",
       displayName: "handledRequests",
@@ -306,49 +341,118 @@ export const linkBrokerSessionHandlesRequest = defineLink({
   toMany: {
     object: objOngakukaCompositionRequest,
     metadata: {
-      apiName: "managingSession",
-      displayName: "managingSession",
-      pluralDisplayName: "managingSession",
+      apiName: "routingRoute",
+      displayName: "routingRoute",
+      pluralDisplayName: "routingRoute",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "sessionId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkViewPageReferencesAudio = defineLink({
-  apiName: "viewPageReferencesAudio",
+export const linkViewPageRendersAudio = defineLink({
+  apiName: "viewPageRendersAudio",
   one: {
     object: objOngakukaViewPage,
     metadata: {
-      apiName: "referencedAudioArtifacts",
-      displayName: "referencedAudioArtifacts",
-      pluralDisplayName: "referencedAudioArtifacts",
+      apiName: "displayedAudioArtifacts",
+      displayName: "displayedAudioArtifacts",
+      pluralDisplayName: "displayedAudioArtifacts",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objOngakukaGeneratedAudio,
     metadata: {
-      apiName: "referencingPage",
-      displayName: "referencingPage",
-      pluralDisplayName: "referencingPage",
+      apiName: "renderingPage",
+      displayName: "renderingPage",
+      pluralDisplayName: "renderingPage",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "pageId",
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkBrokerSessionAuthorizesRoute = defineLink({
+  apiName: "brokerSessionAuthorizesRoute",
+  one: {
+    object: objOngakukaBrokerSession,
+    metadata: {
+      apiName: "authorizedRoutes",
+      displayName: "authorizedRoutes",
+      pluralDisplayName: "authorizedRoutes",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objOngakukaWorkerRoute,
+    metadata: {
+      apiName: "authorizingSession",
+      displayName: "authorizingSession",
+      pluralDisplayName: "authorizingSession",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "ongakukaAiMusicToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "ongakukaAiMusicGovernedRecords",
+      displayName: "ongakukaAiMusicGovernedRecords",
+      pluralDisplayName: "ongakukaAiMusicGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objOngakukaCompositionRequest,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "ongakukaAiMusicToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "ongakukaAiMusicDomainItems",
+      displayName: "ongakukaAiMusicDomainItems",
+      pluralDisplayName: "ongakukaAiMusicDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objOngakukaCompositionRequest,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionSubmitCompositionRequest = defineCreateObjectAction({
   objectType: objOngakukaCompositionRequest,
   apiName: "submit-composition-request",
   displayName: "Submit Composition Request",
-  description: "Creates a new composition request with lyrics and a style prompt, marking it as active for processing by the murakumo inference side.",
+  description: "Creates a new composition request from user-provided lyrics and style prompt, validating inputs against the active style profile.",
   status: "active",
   parameterConfiguration: {
-    requestId: reqStr(),
+    entityId: reqStr(),
     lyricsText: reqStr(),
     stylePrompt: reqStr(),
-    submittedAt: reqTs(),
+    requestedDurationSeconds: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -361,13 +465,13 @@ export const actionPublishGeneratedAudio = defineCreateObjectAction({
   objectType: objOngakukaGeneratedAudio,
   apiName: "publish-generated-audio",
   displayName: "Publish Generated Audio",
-  description: "Marks a generated audio artifact as published, making it available for display on the ongakuka appview.",
+  description: "Publishes a completed audio artifact from the murakumo inference pipeline, binding it to its originating composition request via validation digest.",
   status: "active",
   parameterConfiguration: {
-    audioId: reqStr(),
-    sourceRequestId: reqStr(),
-    durationSeconds: reqDbl(),
-    generatedAt: reqTs(),
+    entityId: reqStr(),
+    audioUrl: reqStr(),
+    durationSeconds: reqInt(),
+    sampleRateHz: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -380,13 +484,13 @@ export const actionActivateWorkerRoute = defineCreateObjectAction({
   objectType: objOngakukaWorkerRoute,
   apiName: "activate-worker-route",
   displayName: "Activate Worker Route",
-  description: "Enables a worker route definition so that incoming requests matching its path pattern are dispatched to the designated handler.",
+  description: "Activates a ClojureScript worker route, verifying that the handler namespace resolves in the compiled dist/worker.js bundle.",
   status: "active",
   parameterConfiguration: {
-    routeId: reqStr(),
-    httpMethod: reqStr(),
-    pathPattern: reqStr(),
+    entityId: reqStr(),
+    routePath: reqStr(),
     handlerNs: reqStr(),
+    isActive: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -399,13 +503,13 @@ export const actionRenderViewPage = defineCreateObjectAction({
   objectType: objOngakukaViewPage,
   apiName: "render-view-page",
   displayName: "Render View Page",
-  description: "Triggers a render of the view page via the hiccup template, incrementing the render count and updating the last-rendered timestamp.",
+  description: "Triggers server-side rendering of a view page via the hiccup view layer, producing cacheable HTML output.",
   status: "active",
   parameterConfiguration: {
-    pageId: reqStr(),
-    pageTitle: reqStr(),
-    templateKey: reqStr(),
-    renderCount: reqInt(),
+    entityId: reqStr(),
+    pagePath: reqStr(),
+    renderedAt: reqTs(),
+    contentLengthBytes: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -418,13 +522,13 @@ export const actionAuthenticateBrokerSession = defineCreateObjectAction({
   objectType: objOngakukaBrokerSession,
   apiName: "authenticate-broker-session",
   displayName: "Authenticate Broker Session",
-  description: "Authenticates an open broker session, enabling it to relay composition requests to and from the murakumo inference backend.",
+  description: "Establishes a new authenticated broker session, issuing a session token and setting egress permissions per ADR-2608130100.",
   status: "active",
   parameterConfiguration: {
-    sessionId: reqStr(),
-    connectionState: reqStr(),
-    messageCount: reqInt(),
-    openedAt: reqTs(),
+    entityId: reqStr(),
+    sessionToken: reqStr(),
+    authenticatedAt: reqTs(),
+    expiresAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

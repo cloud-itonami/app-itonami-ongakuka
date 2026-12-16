@@ -1,0 +1,42 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-ongakuka
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.ongakukaaimusic.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-ongakuka")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 5)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 9450)
+    (:md/sha256 "22d2ddb2e38b749c2a3adc2046e00222d1938422893ff354ada46bef6823bd01"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "MIGRATION-TODO.md")
+    (:md/role :doc)
+    (:md/bytes 3088)
+    (:md/sha256 "3cd866b9b8869f522c0c9f72ffdd0ff27fcdfd3aadd9be3a9a74649d6920e38f"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 8656)
+    (:md/sha256 "69e18311ae26830405ed9acea17cc0a332e00b6d5b1e9be354ba250639aa3702"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "app/README.md")
+    (:md/role :readme)
+    (:md/bytes 5104)
+    (:md/sha256 "57b8700d0d7ec09eb44a5133e497fdaf0223efa016af9a9b86750a4ba2230830"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 7806)
+    (:md/sha256 "b45df919834f6d58cf0013dfb345fa509a6b9a35fe7607363c9d172c5118667d"))
+
+)

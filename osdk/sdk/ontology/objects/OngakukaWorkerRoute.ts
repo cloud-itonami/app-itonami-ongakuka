@@ -1,7 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { OngakukaViewPage } from './OngakukaViewPage.js';
+import type { OngakukaCompositionRequest } from './OngakukaCompositionRequest.js';
+import type { OngakukaBrokerSession } from './OngakukaBrokerSession.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +18,39 @@ import type {
 
 export namespace OngakukaWorkerRoute {
   export type PropertyKeys =
+    | 'activatedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'handlerNs'
-    | 'httpMethod'
     | 'isActive'
-    | 'pathPattern'
-    | 'routeId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'routePath'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly servedPages: OngakukaViewPage.ObjectSet;
+    readonly authorizingSession: $SingleLinkAccessor<OngakukaBrokerSession>;
+    readonly handledRequests: OngakukaCompositionRequest.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'ActivatedAt'
+     */
+    readonly activatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -46,6 +63,12 @@ export namespace OngakukaWorkerRoute {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -67,27 +90,27 @@ export namespace OngakukaWorkerRoute {
     /**
      *   property status: active
      *
-     *   display name: 'HttpMethod'
-     */
-    readonly httpMethod: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'IsActive'
      */
     readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PathPattern'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly pathPattern: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RouteId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly routeId: $PropType['string'];
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RoutePath'
+     */
+    readonly routePath: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -121,16 +144,16 @@ export interface OngakukaWorkerRoute extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'OngakukaWorkerRoute';
-  primaryKeyApiName: 'routeId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: OngakukaWorkerRoute.ObjectSet;
     props: OngakukaWorkerRoute.Props;
     linksType: OngakukaWorkerRoute.Links;
     strictProps: OngakukaWorkerRoute.StrictProps;
-    requiredProps: 'routeId';
+    requiredProps: 'entityId';
     apiName: 'OngakukaWorkerRoute';
-    description: 'A route definition within the ClojureScript worker (src/ongakuka/route.cljk) that determines which handler responds to an incoming request.';
+    description: 'A Cloudflare Worker route definition that maps request paths to handler functions.';
     displayName: 'Worker Route';
     icon: {
       type: 'blueprint';
@@ -139,18 +162,31 @@ export interface OngakukaWorkerRoute extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      servedPages: $ObjectMetadata.Link<OngakukaViewPage, true>;
+      authorizingSession: $ObjectMetadata.Link<OngakukaBrokerSession, false>;
+      handledRequests: $ObjectMetadata.Link<OngakukaCompositionRequest, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'routeId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'ActivatedAt'
+       */
+      activatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -163,6 +199,12 @@ export interface OngakukaWorkerRoute extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,27 +226,27 @@ export interface OngakukaWorkerRoute extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HttpMethod'
-       */
-      httpMethod: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'IsActive'
        */
       isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PathPattern'
+       *   display name: 'OntologyVerificationState'
        */
-      pathPattern: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RouteId'
+       *   display name: 'RepositoryAnchorId'
        */
-      routeId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RoutePath'
+       */
+      routePath: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,7 +262,7 @@ export interface OngakukaWorkerRoute extends $ObjectTypeDefinition {
     };
     rid: 'ri.OngakukaWorkerRoute';
     status: 'ACTIVE';
-    titleProperty: 'routeId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -230,7 +272,7 @@ export const OngakukaWorkerRoute = {
   type: 'object',
   apiName: 'OngakukaWorkerRoute',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'routeId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.OngakukaWorkerRoute',

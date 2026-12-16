@@ -2,7 +2,7 @@
   "actionTypes": {
     "activate-worker-route": {
       "apiName": "activate-worker-route",
-      "description": "Enables a worker route definition so that incoming requests matching its path pattern are dispatched to the designated handler.",
+      "description": "Activates a ClojureScript worker route, verifying that the handler namespace resolves in the compiled dist/worker.js bundle.",
       "displayName": "Activate Worker Route",
       "operations": [
         {
@@ -11,6 +11,24 @@
         }
       ],
       "parameters": {
+        "activatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ActivatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -26,6 +44,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -100,39 +127,39 @@
           "required": true,
           "typeClasses": []
         },
-        "httpMethod": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "HttpMethod",
-          "required": true,
-          "typeClasses": []
-        },
         "isActive": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
           "displayName": "IsActive",
-          "required": false,
-          "typeClasses": []
-        },
-        "pathPattern": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "PathPattern",
           "required": true,
           "typeClasses": []
         },
-        "routeId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RouteId",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "routePath": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RoutePath",
           "required": true,
           "typeClasses": []
         },
@@ -160,7 +187,7 @@
     },
     "authenticate-broker-session": {
       "apiName": "authenticate-broker-session",
-      "description": "Authenticates an open broker session, enabling it to relay composition requests to and from the murakumo inference backend.",
+      "description": "Establishes a new authenticated broker session, issuing a session token and setting egress permissions per ADR-2608130100.",
       "displayName": "Authenticate Broker Session",
       "operations": [
         {
@@ -169,13 +196,22 @@
         }
       ],
       "parameters": {
-        "connectionState": {
+        "authenticatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "AuthenticatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ConnectionState",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -193,6 +229,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -222,6 +267,15 @@
               }
             }
           }
+        },
+        "expiresAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ExpiresAt",
+          "required": true,
+          "typeClasses": []
         },
         "governanceStatus": {
           "dataType": {
@@ -258,39 +312,30 @@
             }
           }
         },
-        "isAuthenticated": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsAuthenticated",
-          "required": false,
-          "typeClasses": []
-        },
-        "messageCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "MessageCount",
-          "required": true,
-          "typeClasses": []
-        },
-        "openedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "OpenedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "sessionId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SessionId",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sessionToken": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SessionToken",
           "required": true,
           "typeClasses": []
         },
@@ -318,7 +363,7 @@
     },
     "publish-generated-audio": {
       "apiName": "publish-generated-audio",
-      "description": "Marks a generated audio artifact as published, making it available for display on the ongakuka appview.",
+      "description": "Publishes a completed audio artifact from the murakumo inference pipeline, binding it to its originating composition request via validation digest.",
       "displayName": "Publish Generated Audio",
       "operations": [
         {
@@ -327,13 +372,22 @@
         }
       ],
       "parameters": {
-        "audioId": {
+        "audioUrl": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AudioId",
+          "displayName": "AudioUrl",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -347,7 +401,7 @@
         },
         "durationSeconds": {
           "dataType": {
-            "type": "double"
+            "type": "integer"
           },
           "description": "",
           "displayName": "DurationSeconds",
@@ -360,6 +414,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -396,7 +459,7 @@
           },
           "description": "",
           "displayName": "GeneratedAt",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "governanceStatus": {
@@ -434,39 +497,30 @@
             }
           }
         },
-        "isPublished": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsPublished",
-          "required": false,
-          "typeClasses": []
-        },
-        "pageId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PageId",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "requestId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RequestId",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
-        "sourceRequestId": {
+        "sampleRateHz": {
           "dataType": {
-            "type": "string"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "SourceRequestId",
+          "displayName": "SampleRateHz",
           "required": true,
           "typeClasses": []
         },
@@ -494,7 +548,7 @@
     },
     "render-view-page": {
       "apiName": "render-view-page",
-      "description": "Triggers a render of the view page via the hiccup template, incrementing the render count and updating the last-rendered timestamp.",
+      "description": "Triggers server-side rendering of a view page via the hiccup view layer, producing cacheable HTML output.",
       "displayName": "Render View Page",
       "operations": [
         {
@@ -503,6 +557,24 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "contentLengthBytes": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ContentLengthBytes",
+          "required": true,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -518,6 +590,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -583,58 +664,49 @@
             }
           }
         },
-        "lastRenderedAt": {
+        "isCacheable": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsCacheable",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "pagePath": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PagePath",
+          "required": true,
+          "typeClasses": []
+        },
+        "renderedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastRenderedAt",
+          "displayName": "RenderedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
-          "typeClasses": []
-        },
-        "pageId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "PageId",
-          "required": true,
-          "typeClasses": []
-        },
-        "pageTitle": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "PageTitle",
-          "required": true,
-          "typeClasses": []
-        },
-        "renderCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "RenderCount",
-          "required": true,
-          "typeClasses": []
-        },
-        "routeId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "RouteId",
-          "required": false,
-          "typeClasses": []
-        },
-        "templateKey": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "TemplateKey",
-          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -661,7 +733,7 @@
     },
     "submit-composition-request": {
       "apiName": "submit-composition-request",
-      "description": "Creates a new composition request with lyrics and a style prompt, marking it as active for processing by the murakumo inference side.",
+      "description": "Creates a new composition request from user-provided lyrics and style prompt, validating inputs against the active style profile.",
       "displayName": "Submit Composition Request",
       "operations": [
         {
@@ -670,6 +742,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -685,6 +766,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -750,12 +840,12 @@
             }
           }
         },
-        "isActive": {
+        "isApproved": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsActive",
+          "displayName": "IsApproved",
           "required": false,
           "typeClasses": []
         },
@@ -768,31 +858,31 @@
           "required": true,
           "typeClasses": []
         },
-        "profileId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ProfileId",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "requestId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RequestId",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "requestedDurationSeconds": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "RequestedDurationSeconds",
           "required": true,
-          "typeClasses": []
-        },
-        "sessionId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "SessionId",
-          "required": false,
           "typeClasses": []
         },
         "stylePrompt": {
@@ -810,7 +900,7 @@
           },
           "description": "",
           "displayName": "SubmittedAt",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -838,117 +928,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-ongakuka under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "OngakukaBrokerSession": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -957,11 +1039,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "handledRequests",
+          "apiName": "authorizedRoutes",
           "cardinality": "MANY",
-          "displayName": "handledRequests",
-          "linkTypeRid": "ri.OngakukaBrokerSession.broker-session-handles-request.OngakukaCompositionRequest",
-          "objectTypeApiName": "OngakukaCompositionRequest",
+          "displayName": "authorizedRoutes",
+          "linkTypeRid": "ri.OngakukaBrokerSession.broker-session-authorizes-route.OngakukaWorkerRoute",
+          "objectTypeApiName": "OngakukaWorkerRoute",
           "status": "ACTIVE"
         }
       ],
@@ -969,7 +1051,7 @@
         "aliases": [],
         "apiName": "OngakukaBrokerSession",
         "datasources": [],
-        "description": "A session managed by the broker layer (app/src/broker.js) that coordinates communication between the appview and the murakumo inference backend.",
+        "description": "An authenticated session managed by the broker layer for request routing and access control.",
         "displayName": "Broker Session",
         "icon": {
           "color": "#2D72D2",
@@ -977,14 +1059,26 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "sessionId",
+        "primaryKey": "entityId",
         "properties": {
-          "connectionState": {
+          "authenticatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "AuthenticatedAt",
+            "rid": "ri.OngakukaBrokerSession.authenticatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ConnectionState",
-            "rid": "ri.OngakukaBrokerSession.connectionState",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.OngakukaBrokerSession.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1015,12 +1109,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.OngakukaBrokerSession.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
             },
             "displayName": "ExecutionMode",
             "rid": "ri.OngakukaBrokerSession.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "expiresAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ExpiresAt",
+            "rid": "ri.OngakukaBrokerSession.expiresAt",
             "status": {
               "type": "active"
             },
@@ -1039,48 +1157,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isAuthenticated": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsAuthenticated",
-            "rid": "ri.OngakukaBrokerSession.isAuthenticated",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "messageCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "MessageCount",
-            "rid": "ri.OngakukaBrokerSession.messageCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "openedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "OpenedAt",
-            "rid": "ri.OngakukaBrokerSession.openedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "sessionId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SessionId",
-            "rid": "ri.OngakukaBrokerSession.sessionId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.OngakukaBrokerSession.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.OngakukaBrokerSession.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sessionToken": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SessionToken",
+            "rid": "ri.OngakukaBrokerSession.sessionToken",
             "status": {
               "type": "active"
             },
@@ -1114,14 +1220,14 @@
         },
         "rid": "ri.OngakukaBrokerSession",
         "status": "ACTIVE",
-        "titleProperty": "sessionId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "OngakukaCompositionRequest": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1138,21 +1244,39 @@
           "status": "ACTIVE"
         },
         {
-          "apiName": "applyingProfile",
+          "apiName": "appliedStyleProfile",
           "cardinality": "ONE",
-          "displayName": "applyingProfile",
-          "foreignKeyPropertyApiName": "profileId",
-          "linkTypeRid": "ri.OngakukaStyleProfile.style-profile-applied-to-request.OngakukaCompositionRequest",
+          "displayName": "appliedStyleProfile",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.OngakukaStyleProfile.style-profile-constrains-request.OngakukaCompositionRequest",
           "objectTypeApiName": "OngakukaStyleProfile",
           "status": "ACTIVE"
         },
         {
-          "apiName": "managingSession",
+          "apiName": "routingRoute",
           "cardinality": "ONE",
-          "displayName": "managingSession",
-          "foreignKeyPropertyApiName": "sessionId",
-          "linkTypeRid": "ri.OngakukaBrokerSession.broker-session-handles-request.OngakukaCompositionRequest",
-          "objectTypeApiName": "OngakukaBrokerSession",
+          "displayName": "routingRoute",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.OngakukaWorkerRoute.worker-route-handles-request.OngakukaCompositionRequest",
+          "objectTypeApiName": "OngakukaWorkerRoute",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.ongakuka-ai-music-to-repository-anchor.OngakukaCompositionRequest",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.ongakuka-ai-music-to-canonical-parent.OngakukaCompositionRequest",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1160,7 +1284,7 @@
         "aliases": [],
         "apiName": "OngakukaCompositionRequest",
         "datasources": [],
-        "description": "A user-initiated request to generate music, carrying lyrics and a style prompt through the ongakuka appview.",
+        "description": "A user-submitted request to generate music from lyrics and a style prompt.",
         "displayName": "Composition Request",
         "icon": {
           "color": "#2D72D2",
@@ -1168,8 +1292,20 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "requestId",
+        "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.OngakukaCompositionRequest.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1188,6 +1324,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.OngakukaCompositionRequest.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.OngakukaCompositionRequest.entityId",
             "status": {
               "type": "active"
             },
@@ -1218,12 +1366,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "isApproved": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsActive",
-            "rid": "ri.OngakukaCompositionRequest.isActive",
+            "displayName": "IsApproved",
+            "rid": "ri.OngakukaCompositionRequest.isApproved",
             "status": {
               "type": "active"
             },
@@ -1242,36 +1390,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "profileId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ProfileId",
-            "rid": "ri.OngakukaCompositionRequest.profileId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.OngakukaCompositionRequest.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "requestId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RequestId",
-            "rid": "ri.OngakukaCompositionRequest.requestId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.OngakukaCompositionRequest.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sessionId": {
+          "requestedDurationSeconds": {
             "dataType": {
-              "type": "string"
+              "type": "integer"
             },
-            "displayName": "SessionId",
-            "rid": "ri.OngakukaCompositionRequest.sessionId",
+            "displayName": "RequestedDurationSeconds",
+            "rid": "ri.OngakukaCompositionRequest.requestedDurationSeconds",
             "status": {
               "type": "active"
             },
@@ -1329,14 +1477,14 @@
         },
         "rid": "ri.OngakukaCompositionRequest",
         "status": "ACTIVE",
-        "titleProperty": "requestId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "OngakukaGeneratedAudio": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1348,17 +1496,17 @@
           "apiName": "originatingRequest",
           "cardinality": "ONE",
           "displayName": "originatingRequest",
-          "foreignKeyPropertyApiName": "requestId",
+          "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.OngakukaCompositionRequest.composition-request-produces-audio.OngakukaGeneratedAudio",
           "objectTypeApiName": "OngakukaCompositionRequest",
           "status": "ACTIVE"
         },
         {
-          "apiName": "referencingPage",
+          "apiName": "renderingPage",
           "cardinality": "ONE",
-          "displayName": "referencingPage",
-          "foreignKeyPropertyApiName": "pageId",
-          "linkTypeRid": "ri.OngakukaViewPage.view-page-references-audio.OngakukaGeneratedAudio",
+          "displayName": "renderingPage",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.OngakukaViewPage.view-page-renders-audio.OngakukaGeneratedAudio",
           "objectTypeApiName": "OngakukaViewPage",
           "status": "ACTIVE"
         }
@@ -1367,22 +1515,34 @@
         "aliases": [],
         "apiName": "OngakukaGeneratedAudio",
         "datasources": [],
-        "description": "The audio output produced by the murakumo inference side, surfaced through the ongakuka appview.",
-        "displayName": "Generated Audio Artifact",
+        "description": "An AI-generated audio artifact produced from a composition request.",
+        "displayName": "Generated Audio",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "audioId",
+        "primaryKey": "entityId",
         "properties": {
-          "audioId": {
+          "audioUrl": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AudioId",
-            "rid": "ri.OngakukaGeneratedAudio.audioId",
+            "displayName": "AudioUrl",
+            "rid": "ri.OngakukaGeneratedAudio.audioUrl",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.OngakukaGeneratedAudio.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1403,7 +1563,7 @@
           },
           "durationSeconds": {
             "dataType": {
-              "type": "double"
+              "type": "integer"
             },
             "displayName": "DurationSeconds",
             "rid": "ri.OngakukaGeneratedAudio.durationSeconds",
@@ -1419,6 +1579,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.OngakukaGeneratedAudio.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.OngakukaGeneratedAudio.entityId",
             "status": {
               "type": "active"
             },
@@ -1461,48 +1633,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPublished": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsPublished",
-            "rid": "ri.OngakukaGeneratedAudio.isPublished",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.OngakukaGeneratedAudio.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "pageId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PageId",
-            "rid": "ri.OngakukaGeneratedAudio.pageId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.OngakukaGeneratedAudio.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "requestId": {
+          "sampleRateHz": {
             "dataType": {
-              "type": "string"
+              "type": "integer"
             },
-            "displayName": "RequestId",
-            "rid": "ri.OngakukaGeneratedAudio.requestId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "sourceRequestId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "SourceRequestId",
-            "rid": "ri.OngakukaGeneratedAudio.sourceRequestId",
+            "displayName": "SampleRateHz",
+            "rid": "ri.OngakukaGeneratedAudio.sampleRateHz",
             "status": {
               "type": "active"
             },
@@ -1536,14 +1696,14 @@
         },
         "rid": "ri.OngakukaGeneratedAudio",
         "status": "ACTIVE",
-        "titleProperty": "audioId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "OngakukaStyleProfile": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1552,10 +1712,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "appliedRequests",
+          "apiName": "constrainedRequests",
           "cardinality": "MANY",
-          "displayName": "appliedRequests",
-          "linkTypeRid": "ri.OngakukaStyleProfile.style-profile-applied-to-request.OngakukaCompositionRequest",
+          "displayName": "constrainedRequests",
+          "linkTypeRid": "ri.OngakukaStyleProfile.style-profile-constrains-request.OngakukaCompositionRequest",
           "objectTypeApiName": "OngakukaCompositionRequest",
           "status": "ACTIVE"
         }
@@ -1564,7 +1724,7 @@
         "aliases": [],
         "apiName": "OngakukaStyleProfile",
         "datasources": [],
-        "description": "A reusable style profile that can be attached to composition requests, derived from vendor PINS or user-defined presets.",
+        "description": "A reusable style profile that constrains or guides AI music generation parameters.",
         "displayName": "Style Profile",
         "icon": {
           "color": "#2D72D2",
@@ -1572,8 +1732,20 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "profileId",
+        "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.OngakukaStyleProfile.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1592,6 +1764,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.OngakukaStyleProfile.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.OngakukaStyleProfile.entityId",
             "status": {
               "type": "active"
             },
@@ -1634,24 +1818,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isDefault": {
+          "isActive": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsDefault",
-            "rid": "ri.OngakukaStyleProfile.isDefault",
+            "displayName": "IsActive",
+            "rid": "ri.OngakukaStyleProfile.isActive",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "profileId": {
+          "keySignature": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ProfileId",
-            "rid": "ri.OngakukaStyleProfile.profileId",
+            "displayName": "KeySignature",
+            "rid": "ri.OngakukaStyleProfile.keySignature",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.OngakukaStyleProfile.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1670,12 +1866,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "tempoRange": {
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.OngakukaStyleProfile.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "tempoBpm": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "TempoRange",
-            "rid": "ri.OngakukaStyleProfile.tempoRange",
+            "displayName": "TempoBpm",
+            "rid": "ri.OngakukaStyleProfile.tempoBpm",
             "status": {
               "type": "active"
             },
@@ -1709,14 +1917,14 @@
         },
         "rid": "ri.OngakukaStyleProfile",
         "status": "ACTIVE",
-        "titleProperty": "profileId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "OngakukaViewPage": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1725,19 +1933,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "servingRoute",
-          "cardinality": "ONE",
-          "displayName": "servingRoute",
-          "foreignKeyPropertyApiName": "routeId",
-          "linkTypeRid": "ri.OngakukaWorkerRoute.worker-route-serves-view-page.OngakukaViewPage",
-          "objectTypeApiName": "OngakukaWorkerRoute",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "referencedAudioArtifacts",
+          "apiName": "displayedAudioArtifacts",
           "cardinality": "MANY",
-          "displayName": "referencedAudioArtifacts",
-          "linkTypeRid": "ri.OngakukaViewPage.view-page-references-audio.OngakukaGeneratedAudio",
+          "displayName": "displayedAudioArtifacts",
+          "linkTypeRid": "ri.OngakukaViewPage.view-page-renders-audio.OngakukaGeneratedAudio",
           "objectTypeApiName": "OngakukaGeneratedAudio",
           "status": "ACTIVE"
         }
@@ -1746,7 +1945,7 @@
         "aliases": [],
         "apiName": "OngakukaViewPage",
         "datasources": [],
-        "description": "A page rendered by the hiccup-based view layer (src/ongakuka/view.cljk) within the ongakuka appview.",
+        "description": "A rendered view page produced by the ClojureScript view layer (hiccup).",
         "displayName": "View Page",
         "icon": {
           "color": "#2D72D2",
@@ -1754,8 +1953,32 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "pageId",
+        "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.OngakukaViewPage.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "contentLengthBytes": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ContentLengthBytes",
+            "rid": "ri.OngakukaViewPage.contentLengthBytes",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1774,6 +1997,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.OngakukaViewPage.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.OngakukaViewPage.entityId",
             "status": {
               "type": "active"
             },
@@ -1804,72 +2039,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastRenderedAt": {
+          "isCacheable": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsCacheable",
+            "rid": "ri.OngakukaViewPage.isCacheable",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.OngakukaViewPage.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "pagePath": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PagePath",
+            "rid": "ri.OngakukaViewPage.pagePath",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "renderedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastRenderedAt",
-            "rid": "ri.OngakukaViewPage.lastRenderedAt",
+            "displayName": "RenderedAt",
+            "rid": "ri.OngakukaViewPage.renderedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "pageId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PageId",
-            "rid": "ri.OngakukaViewPage.pageId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "pageTitle": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "PageTitle",
-            "rid": "ri.OngakukaViewPage.pageTitle",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "renderCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "RenderCount",
-            "rid": "ri.OngakukaViewPage.renderCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "routeId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "RouteId",
-            "rid": "ri.OngakukaViewPage.routeId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "templateKey": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "TemplateKey",
-            "rid": "ri.OngakukaViewPage.templateKey",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.OngakukaViewPage.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1903,14 +2126,14 @@
         },
         "rid": "ri.OngakukaViewPage",
         "status": "ACTIVE",
-        "titleProperty": "pageId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "OngakukaWorkerRoute": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1919,11 +2142,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "servedPages",
+          "apiName": "handledRequests",
           "cardinality": "MANY",
-          "displayName": "servedPages",
-          "linkTypeRid": "ri.OngakukaWorkerRoute.worker-route-serves-view-page.OngakukaViewPage",
-          "objectTypeApiName": "OngakukaViewPage",
+          "displayName": "handledRequests",
+          "linkTypeRid": "ri.OngakukaWorkerRoute.worker-route-handles-request.OngakukaCompositionRequest",
+          "objectTypeApiName": "OngakukaCompositionRequest",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "authorizingSession",
+          "cardinality": "ONE",
+          "displayName": "authorizingSession",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.OngakukaBrokerSession.broker-session-authorizes-route.OngakukaWorkerRoute",
+          "objectTypeApiName": "OngakukaBrokerSession",
           "status": "ACTIVE"
         }
       ],
@@ -1931,7 +2163,7 @@
         "aliases": [],
         "apiName": "OngakukaWorkerRoute",
         "datasources": [],
-        "description": "A route definition within the ClojureScript worker (src/ongakuka/route.cljk) that determines which handler responds to an incoming request.",
+        "description": "A Cloudflare Worker route definition that maps request paths to handler functions.",
         "displayName": "Worker Route",
         "icon": {
           "color": "#2D72D2",
@@ -1939,8 +2171,32 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "routeId",
+        "primaryKey": "entityId",
         "properties": {
+          "activatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ActivatedAt",
+            "rid": "ri.OngakukaWorkerRoute.activatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.OngakukaWorkerRoute.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1959,6 +2215,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.OngakukaWorkerRoute.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.OngakukaWorkerRoute.entityId",
             "status": {
               "type": "active"
             },
@@ -2001,18 +2269,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "httpMethod": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "HttpMethod",
-            "rid": "ri.OngakukaWorkerRoute.httpMethod",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "isActive": {
             "dataType": {
               "type": "boolean"
@@ -2025,24 +2281,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "pathPattern": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PathPattern",
-            "rid": "ri.OngakukaWorkerRoute.pathPattern",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.OngakukaWorkerRoute.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "routeId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RouteId",
-            "rid": "ri.OngakukaWorkerRoute.routeId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.OngakukaWorkerRoute.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "routePath": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RoutePath",
+            "rid": "ri.OngakukaWorkerRoute.routePath",
             "status": {
               "type": "active"
             },
@@ -2076,57 +2344,179 @@
         },
         "rid": "ri.OngakukaWorkerRoute",
         "status": "ACTIVE",
-        "titleProperty": "routeId"
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "ongakukaAiMusicGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "ongakukaAiMusicGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.ongakuka-ai-music-to-repository-anchor.OngakukaCompositionRequest",
+          "objectTypeApiName": "OngakukaCompositionRequest",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "ongakukaAiMusicDomainItems",
+          "cardinality": "MANY",
+          "displayName": "ongakukaAiMusicDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.ongakuka-ai-music-to-canonical-parent.OngakukaCompositionRequest",
+          "objectTypeApiName": "OngakukaCompositionRequest",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
       },
       "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiOngakuka",
-    "description": "Domain ontology for the ongakuka (音楽家) AI music generation appview, modelling composition requests, style prompts, generated audio artifacts, and the ClojureScript worker pipeline that routes and serv",
-    "displayName": "Ongakuka AI Music Generation Ontology",
+    "description": "Ontology for the ongakuka (音楽家) appview — AI music generation service that produces compositions from lyrics and style prompts via murakumo audio inference.",
+    "displayName": "Ongakuka AI Music Generation",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-ongakuka-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },
