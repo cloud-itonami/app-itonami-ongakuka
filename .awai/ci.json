@@ -23,12 +23,12 @@
       "install": [
         "npm ci --no-audit --no-fund",
         "node scripts/render-inputs.mts",
-        "sh scripts/android-apk.sh --release"
+        "npm run build:android -- --release"
       ],
       "steps": [
         {
           "id": "release-apk",
-          "run": "sh scripts/android-apk.sh --release && mkdir -p release-apk && cp src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk release-apk/ongakuka-unsigned.apk",
+          "run": "npm run build:android -- --release && mkdir -p release-apk && cp src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk release-apk/ongakuka-unsigned.apk",
           "timeoutSec": 2700
         },
         {

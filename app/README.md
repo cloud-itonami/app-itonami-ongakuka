@@ -38,7 +38,7 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@21
 export ANDROID_HOME=$HOME/Library/Android/sdk
 export NDK_HOME=$HOME/Library/Android/sdk/ndk/27.0.12077973
 node app/scripts/render-inputs.mts && npm --prefix app test             # 静的ビルド + node --test
-cd app && sh scripts/android-apk.sh           # npm ci → build → tauri android init/build --debug --apk --target aarch64
+cd app && node scripts/android-apk.mts           # npm ci → build → tauri android init/build --debug --apk --target aarch64 --target x86_64
 ```
 
 ## ビルド入力の再現性について
@@ -49,7 +49,7 @@ cd app && sh scripts/android-apk.sh           # npm ci → build → tauri andro
 `.cache/render-inputs/` に取得します（初回に 1 回）。`KOTOBA_KBB` / `KOTOBA_LIB` / `KOTOBA_JP_DDS` で差し替えできます。
 入力が無ければ build は fail します（古い snapshot へのフォールバックはしません）。
 
-CI job `apk` は `sh scripts/android-apk.sh --release` で arm64 と x86_64 の未署名 release APK を作り、保存します。
+CI job `apk` は `node scripts/android-apk.mts --release` で arm64 と x86_64 の未署名 release APK を作り、保存します。
 
 ## ライセンス
 
