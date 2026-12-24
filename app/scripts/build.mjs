@@ -82,17 +82,22 @@ async function renderStatic(repo) {
   const scriptPath = join(repo, ".cache", "render-static.cljs");
   const outDir = join(repo, ".cache", "render");
   await mkdir(join(repo, ".cache"), { recursive: true });
+  // A page of an earlier build must not stand in for a failed render.
+  await rm(outDir, { recursive: true, force: true });
   await mkdir(outDir, { recursive: true });
+  // The engine takes the nearest nbb.edn. The repository's own names dependencies it would fetch with babashka;
+  // this page needs only the classpath above.
+  await writeFile(join(repo, ".cache", "nbb.edn"), "{}\n", "utf8");
   await writeFile(scriptPath, RENDER_SCRIPT, "utf8");
   const result = spawnSync(kbb, ["--backend", "sci", "--classpath", classpath, scriptPath], {
-    cwd: repo,
+    cwd: join(repo, ".cache"),
     // The page needs only the classpath above; kbb's implicit stdlib would look for sibling checkouts.
     env: { ...process.env, KBB_NO_STDLIB: "1", DDS: dds, OUT: outDir },
     encoding: "utf8",
     timeout: 240_000,
   });
   const rendered = join(outDir, "ongakuka-static.html");
-  if (!existsSync(rendered)) {
+  if (result.status !== 0 || !existsSync(rendered)) {
     throw new Error(
       `static render failed (exit ${result.status}): ${(result.stdout ?? "").slice(-2000)} ${(result.stderr ?? "").slice(-2000)}`,
     );
