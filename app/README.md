@@ -37,25 +37,19 @@ export PATH="$HOME/.cargo/bin:$PATH"          # rustc 1.100.0（/opt/homebrew/bi
 export JAVA_HOME=/opt/homebrew/opt/openjdk@21
 export ANDROID_HOME=$HOME/Library/Android/sdk
 export NDK_HOME=$HOME/Library/Android/sdk/ndk/27.0.12077973
-cd ../.. && npm --prefix app test             # 静的ビルド + node --test
-cd app && sh scripts/android-apk.sh           # npm ci → build → tauri android init/build --debug --apk --target aarch64
+node app/scripts/render-inputs.mts && npm --prefix app test             # 静的ビルド + node --test
+cd app && node scripts/android-apk.mts           # npm ci → build → tauri android init/build --debug --apk --target aarch64 --target x86_64
 ```
 
-`scripts/build.mjs` は `~/github/repos/kotoba-lang/{kotoba,jp-go-digital-design-system}`
-の checkout が無いと fail する（`KOTOBA_KBB` / `KOTOBA_LIB` / `KOTOBA_JP_DDS` で差し替え可）。
+## ビルド入力の再現性について
 
-## ビルド入力の再現性について（handover）
+概要ページの静的描画は `scripts/build.mjs` が kbb（kotoba babashka）で再描画します。入力は npm / Cargo の依存のほかに
+`kotoba-lang/kotoba`（`bin/kbb`、`lib/kotoba.{text,html,css}`、`lib/kotoba.jpGoDigitalDesignSystem`）と、kbb の engine
+`kotoba-lang/org-babashka-nbb` です。`node scripts/render-inputs.mts` が、固定した commit をリポジトリ直下の
+`.cache/render-inputs/` に取得します（初回に 1 回）。`KOTOBA_KBB` / `KOTOBA_LIB` / `KOTOBA_JP_DDS` で差し替えできます。
+入力が無ければ build は fail します（古い snapshot へのフォールバックはしません）。
 
-概要ページの静的描画は `scripts/build.mjs` が kbb（kotoba babashka）で再描画します。
-この際の入力は npm / Cargo の依存だけでなく、`~/github/repos/kotoba-lang/{kotoba,
-jp-go-digital-design-system}` の手元の checkout（`kotoba` の `bin/kbb`、`lib/kotoba.{text,
-html,css}`、`jp-go-dds` の src / resources）です。パスは `KOTOBA_KBB` / `KOTOBA_LIB` /
-`KOTOBA_JP_DDS` で差し替えできますが、checkout が無い環境では build が
-「static render needs the kotoba checkouts…」で fail します（古い snapshot への
-フォールバックはしません）。dirty input が隠れた形で再現性を弱めるため、checkout の
-commit（`kotoba` と `jp-go-digital-design-system` の sha）を build log に出す、または
-入力を npm lock のように pin することは後段の改善です（本 PR では README への明記で
-対処しています）。
+CI job `apk` は `node scripts/android-apk.mts --release` で arm64 と x86_64 の未署名 release APK を作り、保存します。
 
 ## ライセンス
 
