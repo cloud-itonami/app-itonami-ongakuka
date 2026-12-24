@@ -26,9 +26,13 @@ function firstExisting(candidates) {
   return candidates.find((candidate) => candidate && existsSync(candidate)) ?? null;
 }
 
+// Fetched at fixed commits by scripts/render-inputs.mts.
+const INPUTS = fileURLToPath(new URL("../../.cache/render-inputs/", import.meta.url));
+
 function findKbb() {
   return firstExisting([
     process.env.KOTOBA_KBB,
+    join(INPUTS, "kotoba/bin/kbb"),
     resolve(homedir(), "github/repos/kotoba-lang/kotoba/bin/kbb"),
   ]);
 }
@@ -36,6 +40,7 @@ function findKbb() {
 function findKotobaLib() {
   return firstExisting([
     process.env.KOTOBA_LIB,
+    join(INPUTS, "kotoba/lib"),
     resolve(homedir(), "github/repos/kotoba-lang/kotoba/lib"),
   ]);
 }
@@ -43,6 +48,7 @@ function findKotobaLib() {
 function findJpDds() {
   return firstExisting([
     process.env.KOTOBA_JP_DDS,
+    join(INPUTS, "kotoba/lib/kotoba.jpGoDigitalDesignSystem"),
     resolve(homedir(), "github/repos/kotoba-lang/jp-go-digital-design-system"),
   ]);
 }
@@ -62,7 +68,7 @@ async function renderStatic(repo) {
   const dds = findJpDds();
   if (!kbb || !lib || !dds) {
     throw new Error(
-      "static render needs the kotoba checkouts on PATH check: " +
+      "static render needs the kotoba checkouts; run `node scripts/render-inputs.mts`, or have " +
         "~/github/repos/kotoba-lang/{kotoba,jp-go-digital-design-system} (or KOTOBA_KBB/KOTOBA_LIB/KOTOBA_JP_DDS)",
     );
   }
@@ -80,7 +86,8 @@ async function renderStatic(repo) {
   await writeFile(scriptPath, RENDER_SCRIPT, "utf8");
   const result = spawnSync(kbb, ["--backend", "sci", "--classpath", classpath, scriptPath], {
     cwd: repo,
-    env: { ...process.env, DDS: dds, OUT: outDir },
+    // The page needs only the classpath above; kbb's implicit stdlib would look for sibling checkouts.
+    env: { ...process.env, KBB_NO_STDLIB: "1", DDS: dds, OUT: outDir },
     encoding: "utf8",
     timeout: 240_000,
   });
