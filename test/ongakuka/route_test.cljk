@@ -70,3 +70,20 @@
       (is (kotoba.lang.text/includes? html "APP_NANOID"))
       (is (kotoba.lang.text/includes? html "https://mcp.example/x"))
       (is (not (kotoba.lang.text/includes? html "No public route is declared"))))))
+
+(deftest page-carries-awai-4144-standalone-tokens
+  (testing "ページは :css を省略しても AWAI-4144 トークンとアクセシビリティ規則を内蔵する"
+    (let [html (view/render {:routes route/routes
+                             :vars [:APP_NANOID]
+                             :mcp-url "https://mcp.example/x"})]
+      (is (kotoba.lang.text/includes? html "<!DOCTYPE html>"))
+      (is (kotoba.lang.text/includes? html "color-scheme"))
+      (is (kotoba.lang.text/includes? html "class=\"ong-table\""))
+      (is (kotoba.lang.text/includes? html "--paper: #f6f3ec"))
+      (is (kotoba.lang.text/includes? html "--paper: #101918"))
+      (is (kotoba.lang.text/includes? html "--action: #00655b"))
+      (is (kotoba.lang.text/includes? html "--focus: #8e381e"))
+      (is (kotoba.lang.text/includes? html "44px"))
+      (is (kotoba.lang.text/includes? html "outline: 3px solid var(--focus)"))
+      (is (kotoba.lang.text/includes? html "prefers-reduced-motion: reduce"))
+      (is (kotoba.lang.text/includes? html "forced-colors: active")))))

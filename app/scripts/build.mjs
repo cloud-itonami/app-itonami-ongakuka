@@ -1,8 +1,8 @@
 // Static build: dist/ is the whole app (HTML, CSS, JS) for the Tauri v3 shell.
 // The about page is NOT hand-written: it is the hiccup in ../src/ongakuka/
 // view.cljk rendered at build time by the repo's documented render procedure
-// (docs/operator-quickstart.md section 3, kbb --backend sci with the
-// jp-go-digital-design-system sources on the classpath). The app carries no
+// (docs/operator-quickstart.md section 3, kbb --backend sci with kotoba.text
+// on the classpath; AWAI-4144 CSS is embedded in view.cljk). The app carries no
 // second, hand-written copy of that page; if the toolchain or the checkouts
 // are missing, the build fails instead of shipping a stale snapshot.
 import { mkdir, copyFile, readFile, writeFile, rm } from "node:fs/promises";
@@ -34,6 +34,7 @@ function findKbb() {
     process.env.KOTOBA_KBB,
     join(INPUTS, "kotoba/bin/kbb"),
     resolve(homedir(), "github/repos/kotoba-lang/kotoba/bin/kbb"),
+    resolve(homedir(), "github/kotoba-lang/kotoba/bin/kbb"),
   ]);
 }
 
@@ -42,42 +43,30 @@ function findKotobaLib() {
     process.env.KOTOBA_LIB,
     join(INPUTS, "kotoba/lib"),
     resolve(homedir(), "github/repos/kotoba-lang/kotoba/lib"),
-  ]);
-}
-
-function findJpDds() {
-  return firstExisting([
-    process.env.KOTOBA_JP_DDS,
-    join(INPUTS, "kotoba/lib/kotoba.jpGoDigitalDesignSystem"),
-    resolve(homedir(), "github/repos/kotoba-lang/jp-go-digital-design-system"),
+    resolve(homedir(), "github/kotoba-lang/kotoba/lib"),
   ]);
 }
 
 const RENDER_SCRIPT = `(require '["node:fs" :as fs] '[ongakuka.view :as view] '[ongakuka.route :as route])
-(let [css (.readFileSync fs (str (.-DDS js/process.env) "/resources/jp_go_dds/dds.css") "utf8")]
-  (.writeFileSync fs (str (.-OUT js/process.env) "/ongakuka-static.html")
-    (view/render {:css css :routes route/routes
-                  :vars [:APP_NANOID :APP_UI_TYPE]
-                  :mcp-url "https://mcp.etzhayyim.com/xrpc/com.etzhayyim.mcp.message"}))
-  (println "render ok"))
+(.writeFileSync fs (str (.-OUT js/process.env) "/ongakuka-static.html")
+  (view/render {:routes route/routes
+                :vars [:APP_NANOID :APP_UI_TYPE]
+                :mcp-url "https://mcp.etzhayyim.com/xrpc/com.etzhayyim.mcp.message"}))
+(println "render ok")
 `;
 
 async function renderStatic(repo) {
   const kbb = findKbb();
   const lib = findKotobaLib();
-  const dds = findJpDds();
-  if (!kbb || !lib || !dds) {
+  if (!kbb || !lib) {
     throw new Error(
-      "static render needs the kotoba checkouts; run `node scripts/render-inputs.mts`, or have " +
-        "~/github/repos/kotoba-lang/{kotoba,jp-go-digital-design-system} (or KOTOBA_KBB/KOTOBA_LIB/KOTOBA_JP_DDS)",
+      "static render needs the kotoba checkout; run `node scripts/render-inputs.mts`, or have " +
+        "~/github/repos/kotoba-lang/kotoba or ~/github/kotoba-lang/kotoba (or KOTOBA_KBB/KOTOBA_LIB)",
     );
   }
   const classpath = [
     join(repo, "src"),
-    join(dds, "src"),
     join(lib, "kotoba.text", "src"),
-    join(lib, "kotoba.html", "src"),
-    join(lib, "kotoba.css", "src"),
   ].join(":");
   const scriptPath = join(repo, ".cache", "render-static.cljs");
   const outDir = join(repo, ".cache", "render");
@@ -92,7 +81,7 @@ async function renderStatic(repo) {
   const result = spawnSync(kbb, ["--backend", "sci", "--classpath", classpath, scriptPath], {
     cwd: join(repo, ".cache"),
     // The page needs only the classpath above; kbb's implicit stdlib would look for sibling checkouts.
-    env: { ...process.env, KBB_NO_STDLIB: "1", DDS: dds, OUT: outDir },
+    env: { ...process.env, KBB_NO_STDLIB: "1", OUT: outDir },
     encoding: "utf8",
     timeout: 240_000,
   });
@@ -150,10 +139,10 @@ export async function build(appRoot = fileURLToPath(new URL("../", import.meta.u
   const rendered = (await renderStatic(repo)).toString("utf8");
   const styleMatch = rendered.match(/<style>([\s\S]*?)<\/style>/);
   if (!styleMatch) throw new Error("rendered static page has no <style> block to extract");
-  const ddsCss = styleMatch[1];
+  const pageCss = styleMatch[1];
   const staticHtml = rendered.replace(
     /<style>[\s\S]*?<\/style>/,
-    '<link rel="stylesheet" href="dds.css">',
+    '<link rel="stylesheet" href="page.css">',
   );
   if (staticHtml.includes("<style>") || staticHtml.includes("{{")) {
     throw new Error("rendered static page still carries inline style or a placeholder");
@@ -213,7 +202,7 @@ export async function build(appRoot = fileURLToPath(new URL("../", import.meta.u
   if (index.includes("{{")) throw new Error("index.html has an unfilled placeholder");
   await writeFile(join(out, "index.html"), index);
   await writeFile(join(out, "ongakuka-static.html"), staticHtml);
-  await writeFile(join(out, "dds.css"), ddsCss);
+  await writeFile(join(out, "page.css"), pageCss);
   for (const name of ["style.css", "app.js", "view.js", "broker.js"]) {
     await copyFile(resolve(appRoot, "src", name), join(out, name));
   }
@@ -233,7 +222,7 @@ export async function build(appRoot = fileURLToPath(new URL("../", import.meta.u
 
   const names = [
     "index.html", "style.css", "app.js", "view.js", "broker.js", "data.js", "descriptor.json",
-    "ongakuka-static.html", "dds.css",
+    "ongakuka-static.html", "page.css",
     "vendor/kotoba-client-runtime.js", "vendor/kotoba-client-consent.css",
   ];
   const files = {};

@@ -4,7 +4,7 @@
 ;; ここが「deploy される成果物」に触る唯一の検査である。テスト
 ;; (test/ongakuka/route_test.cljk) はソースの判断を固定するが、bundle が
 ;; 本当に Worker の形で答えるかは言えない —— export の形、shadow の
-;; :advanced-optimization、`shadow.resource/inline` で焼いた CSS は、
+;; :advanced-optimization、`view/render` が埋め込む CSS は、
 ;; どれもビルドを通って初めて存在する。
 ;;
 ;; Usage:  kbb --backend sci scripts/smoke-worker.cljk [<dist/worker.js>]
@@ -79,18 +79,16 @@
                 ;; 付いていたので、実際に出ている唯一の値を検査できていなかった。
                 (check! "page hides other var values" false (str/includes? (:body page) sentinel))
                 (check! "page shows the relay target it uses" true (str/includes? (:body page) router-url))
-                ;; DDS の CSS が bundle に焼かれている
-                ;; **2 つに割る。** 「dads-table が在る」は落ちない検査だった ——
-                ;; それは view が出力する markup であって、CSS が 1 バイトも
-                ;; 入っていないページにも現れる。実測 2026-08-18（この repo の
-                ;; ページで）: `dads-table` は css 込み 74 / css 無し **6**（0 に
-                ;; ならない）。`--color-primitive-blue` は 45 / **0**。
-                ;; 前者は「view がライブラリを呼んだ」、後者は「stylesheet が
-                ;; 実際に入った」——別の主張なので別の検査にする。
-                (check! "page uses the design system components" true
-                        (str/includes? (:body page) "class=\"dads-table\""))
-                (check! "page carries the stylesheet itself" true
-                        (str/includes? (:body page) "--color-primitive-blue"))
+                ;; スタンドアロン AWAI-4144 の CSS が bundle に焼かれている。
+                ;; component を使ったか（markup）と stylesheet 自体が入ったか（tokens/media rules）は
+                ;; 別の主張なので 2 本に割る。
+                (check! "page uses standalone semantic table markup" true
+                        (str/includes? (:body page) "class=\"ong-table\""))
+                (check! "page carries the AWAI-4144 stylesheet tokens" true
+                        (and (str/includes? (:body page) "--paper: #f6f3ec")
+                             (str/includes? (:body page) "--action: #00655b")
+                             (str/includes? (:body page) "prefers-reduced-motion: reduce")
+                             (str/includes? (:body page) "forced-colors: active")))
                 (check! "GET /health status" 200 (:status health))
                 (check! "health names its routes" true (str/includes? (:body health) "/xrpc/:nsid"))
                 ;; nsid 無しの XRPC は 400。前方一致で素通ししない

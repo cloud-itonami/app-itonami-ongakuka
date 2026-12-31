@@ -1,43 +1,68 @@
-/* Ongakuka WebView shell — スマホ幅 390x844 基準の minimal styling。
-   色・寸法は CSS カスタムプロパティに閉じ、ダーク対応は prefers-color-scheme。 */
+/* Ongakuka WebView shell — AWAI-4144 semantic design tokens (light + dark,
+   WCAG 2.2 AA, 44px min tap target, 3px :focus-visible, reduced-motion,
+   forced-colors). スマホ幅 390x844 基準。 */
 :root {
   color-scheme: light dark;
-  --bg: #ffffff;
-  --fg: #1a1a1a;
-  --muted: #5a5a5a;
-  --line: #d8d8d8;
-  --panel: #f5f5f5;
-  --accent: #1f4e79;
-  --focus: #0b5fff;
-  --ok: #1d6b3c;
-  --warn: #8a5a00;
-  --critical: #b00020;
+  --paper: #f6f3ec;
+  --surface: #fffdf7;
+  --ink: #172c29;
+  --muted: #415e57;
+  --action: #00655b;
+  --action-hover: #005047;
+  --on-action: #fffdf7;
+  --focus: #8e381e;
+  --line: #71867e;
+  --rule: color-mix(in srgb, var(--line) 22%, transparent);
+  --radius: .875rem;
+  --ok: #00655b;
+  --warn: #7d4700;
+  --critical: #9b2226;
+  --font-sans: "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", "Yu Gothic", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #141414;
-    --fg: #f0f0f0;
-    --muted: #b5b5b5;
-    --line: #3d3d3d;
-    --panel: #1e1e1e;
-    --accent: #9dc3ee;
-    --focus: #8ab4ff;
-    --ok: #7fd79a;
-    --warn: #ffcf5c;
-    --critical: #ff8a9a;
+    --paper: #101918;
+    --surface: #1b2926;
+    --ink: #f0f5ee;
+    --muted: #b4c8bf;
+    --action: #8ee0c5;
+    --action-hover: #a9eedd;
+    --on-action: #0d241d;
+    --focus: #ffac84;
+    --line: #899e94;
+    --ok: #8ee0c5;
+    --warn: #f6c478;
+    --critical: #ff9c97;
   }
 }
 
-* { box-sizing: border-box; }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #101918;
+  --surface: #1b2926;
+  --ink: #f0f5ee;
+  --muted: #b4c8bf;
+  --action: #8ee0c5;
+  --action-hover: #a9eedd;
+  --on-action: #0d241d;
+  --focus: #ffac84;
+  --line: #899e94;
+  --ok: #8ee0c5;
+  --warn: #f6c478;
+  --critical: #ff9c97;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
 
 html, body { height: 100%; }
 
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--fg);
-  font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.6;
   display: flex;
@@ -49,6 +74,7 @@ body {
 .top {
   padding: 16px 20px 8px;
   border-bottom: 1px solid var(--line);
+  background: var(--surface);
 }
 .top h1 { margin: 0; font-size: 1.375rem; }
 .top .sub { margin: 0; color: var(--muted); font-size: 0.875rem; }
@@ -66,31 +92,48 @@ label { display: block; margin: 12px 0; font-weight: 600; }
 input, textarea {
   display: block;
   width: 100%;
+  min-height: 44px;
+  min-block-size: 44px;
   margin-top: 4px;
   padding: 10px 12px;
   font: inherit;
   border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--bg);
-  color: var(--fg);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
 }
 
 button {
   font: inherit;
+  min-height: 44px;
+  min-block-size: 44px;
   padding: 10px 16px;
-  border: 1px solid var(--accent);
-  border-radius: 8px;
-  background: var(--accent);
-  color: #ffffff;
+  border: 1px solid var(--action);
+  border-radius: var(--radius);
+  background: var(--action);
+  color: var(--on-action);
   cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
 }
-button:focus-visible, input:focus-visible, textarea:focus-visible {
-  outline: 2px solid var(--focus);
+button:hover:not(:disabled) {
+  background: var(--action-hover);
+  border-color: var(--action-hover);
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
-.track-list { list-style: none; margin: 12px 0; padding: 0; }
 
-.result { margin-top: 12px; padding: 10px 12px; background: var(--panel); border-radius: 8px; white-space: pre-wrap; word-break: break-all; font-size: 0.875rem; }
+.result {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  white-space: pre-wrap;
+  word-break: break-all;
+  font-size: 0.875rem;
+}
 .result:empty { display: none; }
 
 .note { color: var(--muted); font-size: 0.875rem; }
@@ -101,14 +144,22 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .meta dd { margin: 0; word-break: break-all; }
 
 .ops-list { list-style: none; margin: 12px 0; padding: 0; }
-.ops-list li { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; word-break: break-all; font-size: 0.875rem; }
+.ops-list li {
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin-bottom: 8px;
+  word-break: break-all;
+  font-size: 0.875rem;
+}
 
 #static-frame {
   width: 100%;
   height: 60vh;
   border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--bg);
+  border-radius: var(--radius);
+  background: var(--surface);
 }
 
 .track-list, .consent-list { list-style: none; margin: 12px 0; padding: 0; }
@@ -118,21 +169,42 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   align-items: center;
   gap: 8px;
   padding: 10px 12px;
+  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius);
   margin-bottom: 8px;
   word-break: break-all;
 }
-.track-list button { background: transparent; color: var(--accent); border-color: var(--accent); }
-.consent-list button { padding: 4px 10px; font-size: 0.875rem; background: transparent; color: var(--critical); border-color: var(--critical); }
+.track-list button {
+  min-height: 44px;
+  min-block-size: 44px;
+  background: transparent;
+  color: var(--action);
+  border-color: var(--action);
+}
+.track-list button:hover:not(:disabled) {
+  background: var(--paper);
+  color: var(--action-hover);
+  border-color: var(--action-hover);
+}
+.consent-list button {
+  min-height: 44px;
+  min-block-size: 44px;
+  padding: 8px 12px;
+  font-size: 0.875rem;
+  background: transparent;
+  color: var(--critical);
+  border-color: var(--critical);
+}
 
 .stem-row {
   display: flex;
   flex-direction: column;
   gap: 4px;
   padding: 10px 12px;
+  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius);
   margin-bottom: 8px;
 }
 .stem-row audio { width: 100%; }
@@ -141,7 +213,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .tabs {
   display: flex;
   border-top: 1px solid var(--line);
-  background: var(--bg);
+  background: var(--surface);
   /* ジェスチャナビ端末では env(safe-area-inset-bottom) が 0px になり、
      タブが画面下端のジェスチャ帯に重なってタップが OS に消費され
      タブ切替が届かないことがあるため、最小 inset を保証する。 */
@@ -149,6 +221,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 }
 .tabs button {
   flex: 1;
+  min-height: 44px;
+  min-block-size: 44px;
   border: none;
   border-radius: 0;
   background: transparent;
@@ -158,19 +232,52 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   border-top: 2px solid transparent;
   margin-top: -1px;
 }
+.tabs button:hover:not(:disabled) {
+  background: var(--paper);
+  color: var(--ink);
+  border-top-color: var(--line);
+}
 .tabs button[aria-selected="true"] {
-  color: var(--accent);
-  border-top-color: var(--accent);
+  color: var(--action);
+  border-top-color: var(--action);
 }
 
 dialog {
   border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--bg);
-  color: var(--fg);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
   max-width: 22rem;
   padding: 20px;
 }
 .dialog-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (forced-colors: active) {
+  :focus-visible { outline: 3px solid Highlight; }
+  button, input, textarea, dialog, .result, .ops-list li, .track-list li, .consent-list li, .stem-row, #static-frame {
+    border: 1px solid CanvasText;
+  }
+  button {
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+  .tabs button {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+  }
+  .tabs button[aria-selected="true"] {
+    border-top-color: Highlight;
+  }
+}
 
 [hidden] { display: none !important; }

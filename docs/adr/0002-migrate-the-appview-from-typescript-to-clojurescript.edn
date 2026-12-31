@@ -30,7 +30,7 @@ TypeScript なので、どちらを選んでも正本には着地しない。
 **appview を ClojureScript に移し、TypeScript と Svelte を撤去する。**
 
     src/ongakuka/route.cljk    判断（どの handler が答えるか）
-    src/ongakuka/view.cljk     ページ（jp-go-dds の hiccup）
+    src/ongakuka/view.cljk     ページ（スタンドアロン hiccup）
     src/ongakuka/worker.cljk   Request/Response に触る唯一の層
             ↓ shadow-cljs :target :esm
     dist/worker.js             wrangler.jsonc の main が指すもの
@@ -62,10 +62,9 @@ route.cljc に足し、テストと binding を伴って戻す。
 
 ### UI
 
-基盤は jp-go-digital-design-system（skill kotoba-uiux が定める新規 UI の base）。
-色・寸法は --hig-* トークン契約のみ、app 固有 CSS は 3 行。CSS は
-shadow.resource/inline で bundle に焼く（design system の外部リクエストゼロ
-方針）。決定論的 audit で 100.00 / 100（gate 95）。
+基盤は AWAI-4144 のスタンドアロンセマンティックデザイントークン（light/dark 両対応、
+WCAG 2.2 AA、外部リクエストゼロ）。CSS は `src/ongakuka/view.cljk` に直接埋め込む
+（AWAI-4144 で外部デザインシステム依存を撤去して置換済み）。
 
 ## 検証（この ADR を書いた時点で実際に通したもの）
 
@@ -81,7 +80,7 @@ shadow.resource/inline で bundle に焼く（design system の外部リクエ�
   55 files / 12 compiled / 0 warnings / 44.9s で通り、dist/worker.js（245 KB）を
   出した。scripts/smoke-worker.cljk がそれを import して 14 項目を確認:
   default export が fetch を持つ / GET / が 200 の HTML で route 表の全 path を
-  載せている / env のキーは出て値は出ない / DADS の CSS が bundle に焼かれている
+  載せている / env のキーは出て値は出ない / 埋め込み CSS が bundle に焼かれている
   / GET /health が 200 で自分の route を名乗る / POST /xrpc/ が 400（空の nsid のみ）/ OPTIONS が 204 / 未知パスが 404 / 誤 method が 405。
   **これがこの repo で唯一 deploy される成果物に触る検査である。**
 - smoke 自身も落ちることを確認した: bundle が無ければ exit 2（0 とも 1 とも別）、
@@ -107,7 +106,7 @@ mutation を 2 度当てて 2 度とも緑だったので気づいた（外し�
    SvelteKit の adapter-cloudflare が要求していたもので、cljs の :esm bundle には
    要らない。**憶測で消さず、workerd で実測してから撤去した** ——
    `wrangler dev --local` で flags 無しの設定のまま起動し、GET / が 200 の HTML
-   （DADS の CSS と route 表を含む）、GET /health が 200 で自分の route を名乗り、
+   （埋め込み CSS と route 表を含む）、GET /health が 200 で自分の route を名乗り、
    POST /xrpc/ が 400、OPTIONS が 204、未知パスが 404 を返すことを確認した。
    これは Node で bundle を import する smoke より強い証拠である（実際の
    Workers ランタイムで動かしているため）。

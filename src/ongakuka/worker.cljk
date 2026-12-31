@@ -13,13 +13,7 @@
   （先例 `listingops.edge.worker` と同じ約束）。"
   (:require [ongakuka.route :as route]
             [ongakuka.view :as view]
-            [shadow.resource :as rc]
             [kotoba.lang.text :as str]))
-
-(def ^:private dds-css
-  "DADS の CSS はビルド時に bundle へ焼く。外部リクエストゼロが design system
-  の方針で、Worker から resource を読む経路も無い。"
-  (rc/inline "jp_go_dds/dds.css"))
 
 (defn- ->response [body {:keys [status content-type cache extra]}]
   (js/Response.
@@ -93,8 +87,7 @@
 
 (defn- page-response [env]
   (->response
-   (view/render {:css dds-css
-                 :routes route/routes
+   (view/render {:routes route/routes
                  :vars (sort (keys (env->map env)))
                  :mcp-url (route/mcp-router-url (env->map env))
                  :built-at nil})
