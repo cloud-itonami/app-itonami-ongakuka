@@ -20,11 +20,7 @@
         io.github.kotoba-lang/text
         {:git/url "https://github.com/kotoba-lang/kotoba.git"
          :git/sha "ee440887baf7dfdfc41b84f0f07af31b05ee6b1a"
-         :deps/root "lib/kotoba.text"}
-       io.github.kotoba-lang/jp-go-digital-design-system
-        {:git/url "https://github.com/kotoba-lang/kotoba.git"
-         :git/sha "3dfb77e29a541416bfd6a39aee202ab770ddf952"
-         :deps/root "lib/kotoba.jpGoDigitalDesignSystem"}}
+         :deps/root "lib/kotoba.text"}}
  :aliases
  {:cljs {:extra-deps {org.clojure/clojurescript {:mvn/version "1.11.132"}
                       thheller/shadow-cljs {:mvn/version "2.28.20"}}}

@@ -1,5 +1,5 @@
 // Fetches the inputs of the static about page (see build.mjs) at fixed commits into ../.cache/render-inputs/, so a
-// clean clone builds the same page. The design system lives in the kotoba repository since kotoba-lang/kotoba took it over.
+// clean clone builds the same page using kbb and kotoba.text only (AWAI-4144 styles are embedded in view.cljk).
 import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -10,7 +10,7 @@ export const RENDER_INPUTS = [
   {
     repo: "kotoba",
     commit: "889239dc972a868ee9e824517aad07c343972e7d",
-    paths: ["/bin/", "/lib/kotoba.text/", "/lib/kotoba.html/", "/lib/kotoba.css/", "/lib/kotoba.jpGoDigitalDesignSystem/"],
+    paths: ["/bin/", "/lib/kotoba.text/"],
   },
   { repo: "org-babashka-nbb", commit: "1675e6aab65d5a99e37840cc5012bc2eca6f4a07", paths: ["/*"] },
 ] as const;

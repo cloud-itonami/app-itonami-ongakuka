@@ -42,8 +42,13 @@ test("dist carries the rendered static page, not a hand-written one", async () =
   await build(APP);
   const staticHtml = await readFile(join(APP, "dist/ongakuka-static.html"), "utf8");
   assert.ok(staticHtml.includes("Ongakuka — AI Music Generator"));
-  assert.ok(staticHtml.includes('href="dds.css"'));
-  assert.ok(!staticHtml.includes("<style>"), "dds.css is external (CSP-safe)");
+  assert.ok(staticHtml.includes('href="page.css"'));
+  assert.ok(!staticHtml.includes("<style>"), "page.css is external (CSP-safe)");
+  const pageCss = await readFile(join(APP, "dist/page.css"), "utf8");
+  assert.ok(pageCss.includes("--paper: #f6f3ec"));
+  assert.ok(pageCss.includes("--action: #00655b"));
+  assert.ok(pageCss.includes("prefers-reduced-motion: reduce"));
+  assert.ok(pageCss.includes("forced-colors: active"));
   const index = await readFile(join(APP, "dist/index.html"), "utf8");
   assert.ok(index.startsWith("<!doctype html>"));
   assert.ok(index.includes('src="ongakuka-static.html"'));
